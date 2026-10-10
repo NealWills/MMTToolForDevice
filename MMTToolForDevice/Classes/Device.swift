@@ -75,6 +75,10 @@ open class Device {
             case "iPhone18,2":                               return .iPhone17Pro_Max
             case "iPhone18,3":                               return .iPhone17
             case "iPhone18,4":                               return .iPhoneAir
+            case "iPhone18,5":                               return .iPhone17E
+            case "iPhone19,2":                               return .iPhone18Pro
+            case "iPhone19,3", "iPhone19,7":                 return .iPhone18Pro_Max
+            case "iPhone19,4":                               return .iPhoneDuo
 
             /*** iPad ***/
             case "iPad1,1", "iPad1,2":                       return .iPad1
@@ -99,10 +103,13 @@ open class Device {
             case "iPad5,1", "iPad5,2":                       return .iPadMini4
             case "iPad11,1", "iPad11,2":                     return .iPadMini5
             case "iPad14,1", "iPad14,2":                     return .iPadMini6
+            case "iPad16,1", "iPad16,2":                     return .iPadMiniA17Pro
             case "iPad14,8", "iPad14,9":                     return .iPadAirM2_11Inch
             case "iPad14,10", "iPad14,11":                   return .iPadAirM2_13Inch
             case "iPad15,3", "iPad15,4":                     return .iPadAirM3_11Inch
-            case "iPad15,5", "iPad15,6":                     return .iPadAirM3_11Inch
+            case "iPad15,5", "iPad15,6":                     return .iPadAirM3_13Inch
+            case "iPad16,8", "iPad16,9":                     return .iPadAirM4_11Inch
+            case "iPad16,10", "iPad16,11":                   return .iPadAirM4_13Inch
 
             /*** iPadPro ***/
             case "iPad6,3", "iPad6,4":                       return .iPadPro9_7Inch
@@ -119,6 +126,8 @@ open class Device {
             case "iPad14,5", "iPad14,6":                     return .iPadPro12_9Inch6
             case "iPad16,3", "iPad16,4":                     return .iPadProM4_11Inch
             case "iPad16,5", "iPad16,6":                     return .iPadProM4_13Inch
+            case "iPad17,1", "iPad17,2":                     return .iPadProM5_11Inch
+            case "iPad17,3", "iPad17,4":                     return .iPadProM5_13Inch
 
             /*** iPod ***/
             case "iPod1,1":                                  return .iPodTouch1Gen
@@ -163,6 +172,13 @@ open class Device {
     }
 
     static public func size() -> Size {
+        // The iPhone Duo is a foldable with a 5.4-inch outer and a 7.6-inch inner
+        // display, so its logical size is decided by the model rather than by
+        // UIScreen.main.bounds. Handle it before the height-based lookup below.
+        if version() == .iPhoneDuo {
+            return .screen7_6Inch
+        }
+
         let w: Double = Double(UIScreen.main.bounds.width)
         let h: Double = Double(UIScreen.main.bounds.height)
         let screenHeight: Double = max(w, h)
@@ -215,6 +231,8 @@ open class Device {
                 return .screen10_2Inch
             case 1112:
                 return .screen10_5Inch
+            case 1133:
+                return .screen8_3Inch
             case 1180:
                 return .screen10_9Inch
             case 1194, 1210:
@@ -286,7 +304,10 @@ extension Device {
                 .iPhone17Pro,
                 .iPhone17Pro_Max,
                 .iPhone17,
-                .iPhoneAir:
+                .iPhoneAir,
+                .iPhone18Pro,
+                .iPhone18Pro_Max,
+                .iPhoneDuo:
             return true
         default:
             return false

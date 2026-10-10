@@ -59,6 +59,10 @@ public enum Version: String {
     case iPhone17Pro_Max
     case iPhone17
     case iPhoneAir
+    case iPhone17E
+    case iPhone18Pro
+    case iPhone18Pro_Max
+    case iPhoneDuo
 
     /*** iPad ***/
     case iPad1
@@ -83,10 +87,13 @@ public enum Version: String {
     case iPadMini4
     case iPadMini5
     case iPadMini6
+    case iPadMiniA17Pro
     case iPadAirM2_11Inch
     case iPadAirM2_13Inch
     case iPadAirM3_11Inch
     case iPadAirM3_13Inch
+    case iPadAirM4_11Inch
+    case iPadAirM4_13Inch
 
     /*** iPadPro ***/
     case iPadPro9_7Inch
@@ -103,6 +110,8 @@ public enum Version: String {
     case iPadPro12_9Inch6
     case iPadProM4_11Inch
     case iPadProM4_13Inch
+    case iPadProM5_11Inch
+    case iPadProM5_13Inch
 
     /*** iPod ***/
     case iPodTouch1Gen
