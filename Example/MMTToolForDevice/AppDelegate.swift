@@ -7,12 +7,10 @@
 //
 
 import UIKit
+import MMTToolForDevice
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
-
-    var window: UIWindow?
-
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
@@ -44,3 +42,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene,
+              let controller = window?.rootViewController as? ViewController else {
+            NSLog("MMTToolForDevice_Example: Could not find the Main storyboard's view controller.")
+            return
+        }
+
+        let model = MMTToolForDevice.configDevice(windowScene: windowScene)
+        controller.displayDeviceInfo(model)
+    }
+}

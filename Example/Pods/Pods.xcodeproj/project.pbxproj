@@ -7,74 +7,80 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		004BA9FD3922B77AE04096FBD54883EF /* Size.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E86AAB1E5E369FB7E2739EB7BD085E2 /* Size.swift */; };
-		0273FA089686168C0F9F8C03208BB6B1 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 384DDA2CB25005BD6479B5987C619DD4 /* Foundation.framework */; };
-		1AF8C3F004A8FB3F8425259C40EC650A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 384DDA2CB25005BD6479B5987C619DD4 /* Foundation.framework */; };
-		5272F0039A7683CCE219E5A719F4D645 /* Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DFBAF09323278181A71D52BFBF0887A /* Version.swift */; };
-		75B304EF423D0490935F798DF5BC23FD /* MMTToolForDevice-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = 0AEC714A10D7D78C483572687DB87775 /* MMTToolForDevice-dummy.m */; };
+		AC72A13F70944D17B59D4CF1 /* SimulatorDeviceVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC72A13F70944D17B59D4CF2 /* SimulatorDeviceVersion.swift */; };
+		41CE8B7CB1D2D89643EAA8C69F53CCD7 /* MMTToolForDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79BCFF52F980DB2E043EFE036B763FA /* MMTToolForDevice.swift */; };
+		5462DCB24A36A33ED13C829F5844F21A /* Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D2BE63476BA38F44950856994616F4 /* Version.swift */; };
+		54A8FB969ABA764F9FCA5F2B433365CA /* MMTToolForDevice-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 40FB5F5C409F1821CAD26A4E307AF316 /* MMTToolForDevice-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		7696C94C906678A3B3A991AF56BECFE1 /* Type.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7141C9F52F0F48D61AC891788E37BF1F /* Type.swift */; };
 		7B74CBC1D865FACE4258F6C282E82730 /* Pods-MMTToolForDevice_Tests-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = C4A5E199717371CE68692925B69E56C0 /* Pods-MMTToolForDevice_Tests-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		82986184B660B94904B785B2C3B5F9F9 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B11EAF5E5102C4D2AB7C4A3ECAD1DEC /* Device.swift */; };
-		8A45B5EDB3DD018F20FC0A4233937E92 /* MMTToolForDevice-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = C7D342E265F4B526B4722ADF27067194 /* MMTToolForDevice-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		884E0DAD4192B6A48D9A57F720BF35C4 /* MacDeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4665D8D3067F8337F5621D1DEDD9DDB /* MacDeviceIdentity.swift */; };
 		919A9AD406119D74DF385F3B0754B872 /* Pods-MMTToolForDevice_Example-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = D9B84CE4471E5B15D4936A2D3F5009E1 /* Pods-MMTToolForDevice_Example-dummy.m */; };
-		B00343DD1DD9D8330CECB32774B0D6C2 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 384DDA2CB25005BD6479B5987C619DD4 /* Foundation.framework */; };
+		B25116839E312BF546AA36C121141028 /* Size.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C5393C80804D1C08170FC52DB8E921 /* Size.swift */; };
+		B2D0C5F83B4E42F3C02C6A3A0AAF8F05 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2CB74A84DF62E0DBFFA4715EF79E08A1 /* Foundation.framework */; };
 		BDBE5D332A2B60A61A26B84757511FAD /* Pods-MMTToolForDevice_Tests-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = F4C96C578BC8D523E44E9E61D0DA3C03 /* Pods-MMTToolForDevice_Tests-dummy.m */; };
 		C365A923FB49F227E9F4865A970452C1 /* Pods-MMTToolForDevice_Example-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = C92F9D7D9FEF49BC75D769A5ECAC0B6C /* Pods-MMTToolForDevice_Example-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		F98F7E3E0CD60FE4C96528E2506C8364 /* Type.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF94892F3F450A440640DF1832FB849 /* Type.swift */; };
+		C59CDCE30FE09E2D199ED2013E2BB31E /* MMTToolForDevice-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = 745A83AD1426BBEBDE1D3E4A043C9858 /* MMTToolForDevice-dummy.m */; };
+		D004AF55287DC53EF880CB0C0098CB69 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD51A083899407CFC016428215D379D /* Device.swift */; };
+		DB12C06DF9A4D5D445D05B97C93C7B9C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2CB74A84DF62E0DBFFA4715EF79E08A1 /* Foundation.framework */; };
+		E4BE8E85CBD3FE49B32B7C542023BBC0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2CB74A84DF62E0DBFFA4715EF79E08A1 /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		A88A48E19C3064D5422149F5277B6F88 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = BFDFE7DC352907FC980B868725387E98 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = E549763BB96553EAE584E0366DA09736;
-			remoteInfo = "Pods-MMTToolForDevice_Example";
-		};
-		F3B6FFD07F7FF6BCB54193CB69C99037 /* PBXContainerItemProxy */ = {
+		49D7855CC522E97A0F957FE497D7C6F6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BFDFE7DC352907FC980B868725387E98 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 54CF4BB1C85DA6932061624696BE9D51;
 			remoteInfo = MMTToolForDevice;
 		};
+		65DA588A93D7CD1029F40980037143EF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BFDFE7DC352907FC980B868725387E98 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E549763BB96553EAE584E0366DA09736;
+			remoteInfo = "Pods-MMTToolForDevice_Example";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0A9D84E4EDE9BCDF34F3C38D9AD9EAC0 /* MMTToolForDevice.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; path = MMTToolForDevice.podspec; sourceTree = "<group>"; tabWidth = 2; };
-		0AEC714A10D7D78C483572687DB87775 /* MMTToolForDevice-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "MMTToolForDevice-dummy.m"; sourceTree = "<group>"; };
+		AC72A13F70944D17B59D4CF2 /* SimulatorDeviceVersion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SimulatorDeviceVersion.swift; path = MMTToolForDevice/Classes/SimulatorDeviceVersion.swift; sourceTree = "<group>"; };
+		02E3F03E78257983B18724F1F7B03268 /* MMTToolForDevice.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = MMTToolForDevice.debug.xcconfig; sourceTree = "<group>"; };
+		0C08148C72163DF060705CD66EF542CA /* MMTToolForDevice-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "MMTToolForDevice-Info.plist"; sourceTree = "<group>"; };
+		10D638ADEEBCA9B681FC0955A84E14E7 /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; path = LICENSE; sourceTree = "<group>"; };
 		15C21E06F1DD19BEE255A16BB3A77267 /* Pods-MMTToolForDevice_Example.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-MMTToolForDevice_Example.release.xcconfig"; sourceTree = "<group>"; };
-		28A03D91ED98119CEC7AB0B6031D8619 /* MMTToolForDevice.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = MMTToolForDevice.modulemap; sourceTree = "<group>"; };
-		2D4565AA3FB8EFFE64540E56F5E866D9 /* MMTToolForDevice.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = MMTToolForDevice.release.xcconfig; sourceTree = "<group>"; };
-		2E86AAB1E5E369FB7E2739EB7BD085E2 /* Size.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Size.swift; path = MMTToolForDevice/Classes/Size.swift; sourceTree = "<group>"; };
+		2CB74A84DF62E0DBFFA4715EF79E08A1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		2FDD164866998B8A5CC746B43DB14E79 /* Pods-MMTToolForDevice_Example.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = "Pods-MMTToolForDevice_Example.modulemap"; sourceTree = "<group>"; };
 		316A7752902E7E6FFDCE388A27784245 /* Pods-MMTToolForDevice_Example-acknowledgements.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-MMTToolForDevice_Example-acknowledgements.plist"; sourceTree = "<group>"; };
 		37F74EAFEE7086EA859A83A954639238 /* Pods-MMTToolForDevice_Tests.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = "Pods-MMTToolForDevice_Tests.modulemap"; sourceTree = "<group>"; };
-		384DDA2CB25005BD6479B5987C619DD4 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		38E30D0B6626AFDB98E75FD39EAB9D47 /* MMTToolForDevice.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = MMTToolForDevice.modulemap; sourceTree = "<group>"; };
 		3E53FDF108ECBA0B60D8C3ABE4CAA861 /* Pods-MMTToolForDevice_Tests-acknowledgements.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-MMTToolForDevice_Tests-acknowledgements.plist"; sourceTree = "<group>"; };
-		5083185F02469FDEDF09B3A087566A17 /* Pods_MMTToolForDevice_Example.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_MMTToolForDevice_Example.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5DFBAF09323278181A71D52BFBF0887A /* Version.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Version.swift; path = MMTToolForDevice/Classes/Version.swift; sourceTree = "<group>"; };
-		603590E6BD2608DA1CDA67E61EC7C618 /* Pods_MMTToolForDevice_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_MMTToolForDevice_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		6796895503B4E77B87600D302166AE11 /* README.md */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		3F83DFCB6A3906261DF33FF02DD6F8F0 /* MMTToolForDevice-prefix.pch */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "MMTToolForDevice-prefix.pch"; sourceTree = "<group>"; };
+		40FB5F5C409F1821CAD26A4E307AF316 /* MMTToolForDevice-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "MMTToolForDevice-umbrella.h"; sourceTree = "<group>"; };
+		5083185F02469FDEDF09B3A087566A17 /* Pods-MMTToolForDevice_Example */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = "Pods-MMTToolForDevice_Example"; path = Pods_MMTToolForDevice_Example.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		54D2BE63476BA38F44950856994616F4 /* Version.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Version.swift; path = MMTToolForDevice/Classes/Version.swift; sourceTree = "<group>"; };
+		603590E6BD2608DA1CDA67E61EC7C618 /* Pods-MMTToolForDevice_Tests */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = "Pods-MMTToolForDevice_Tests"; path = Pods_MMTToolForDevice_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		63AEF92CA0D9D7A768A13548076FAD21 /* README.md */ = {isa = PBXFileReference; includeInIndex = 1; path = README.md; sourceTree = "<group>"; };
 		6B5340AF0B278F09EE0A675F1919567F /* Pods-MMTToolForDevice_Example-frameworks.sh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.sh; path = "Pods-MMTToolForDevice_Example-frameworks.sh"; sourceTree = "<group>"; };
-		798526D60EB64C6A83BD55B1F001FD65 /* MMTToolForDevice-prefix.pch */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "MMTToolForDevice-prefix.pch"; sourceTree = "<group>"; };
-		829DE68E23DB9A2CB0613E506F54BDFF /* MMTToolForDevice-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "MMTToolForDevice-Info.plist"; sourceTree = "<group>"; };
-		8633EAC5A0B59599E68C8FF18B122C00 /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		7141C9F52F0F48D61AC891788E37BF1F /* Type.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Type.swift; path = MMTToolForDevice/Classes/Type.swift; sourceTree = "<group>"; };
+		745A83AD1426BBEBDE1D3E4A043C9858 /* MMTToolForDevice-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "MMTToolForDevice-dummy.m"; sourceTree = "<group>"; };
+		7BD51A083899407CFC016428215D379D /* Device.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Device.swift; path = MMTToolForDevice/Classes/Device.swift; sourceTree = "<group>"; };
+		887ED22B7F1AA1C2C6DF4798412E9CE5 /* MMTToolForDevice.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = MMTToolForDevice.release.xcconfig; sourceTree = "<group>"; };
 		8CDDADC2830A2819657AA0218B226AA3 /* Pods-MMTToolForDevice_Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-MMTToolForDevice_Tests.debug.xcconfig"; sourceTree = "<group>"; };
-		9B11EAF5E5102C4D2AB7C4A3ECAD1DEC /* Device.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Device.swift; path = MMTToolForDevice/Classes/Device.swift; sourceTree = "<group>"; };
-		9D940727FF8FB9C785EB98E56350EF41 /* Podfile */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; name = Podfile; path = ../Podfile; sourceTree = SOURCE_ROOT; tabWidth = 2; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
-		A2C699C1A2B9B1CB4DAAD5D287C6AC2F /* MMTToolForDevice.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MMTToolForDevice.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		9D940727FF8FB9C785EB98E56350EF41 /* Podfile */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; lastKnownFileType = text; name = Podfile; path = ../Podfile; sourceTree = SOURCE_ROOT; tabWidth = 2; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
+		A2C699C1A2B9B1CB4DAAD5D287C6AC2F /* MMTToolForDevice */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = MMTToolForDevice; path = MMTToolForDevice.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A527C218AF50F3EAEB746ECA1C92FD71 /* MMTToolForDevice.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; lastKnownFileType = text; path = MMTToolForDevice.podspec; sourceTree = "<group>"; tabWidth = 2; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		AC25C2E4DA75E5F26F5D90BCBC4D1DF9 /* Pods-MMTToolForDevice_Example-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-MMTToolForDevice_Example-Info.plist"; sourceTree = "<group>"; };
-		ACF94892F3F450A440640DF1832FB849 /* Type.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Type.swift; path = MMTToolForDevice/Classes/Type.swift; sourceTree = "<group>"; };
 		BDB1E210D2AF36287B3DFC2F4FB05286 /* Pods-MMTToolForDevice_Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-MMTToolForDevice_Tests.release.xcconfig"; sourceTree = "<group>"; };
 		C4A5E199717371CE68692925B69E56C0 /* Pods-MMTToolForDevice_Tests-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "Pods-MMTToolForDevice_Tests-umbrella.h"; sourceTree = "<group>"; };
 		C691FD9801F49354C9D40453A252AA79 /* Pods-MMTToolForDevice_Example-acknowledgements.markdown */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; path = "Pods-MMTToolForDevice_Example-acknowledgements.markdown"; sourceTree = "<group>"; };
-		C7D342E265F4B526B4722ADF27067194 /* MMTToolForDevice-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "MMTToolForDevice-umbrella.h"; sourceTree = "<group>"; };
 		C9165C9770AEA57682350B94C1C4D5B0 /* Pods-MMTToolForDevice_Tests-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Pods-MMTToolForDevice_Tests-Info.plist"; sourceTree = "<group>"; };
 		C92F9D7D9FEF49BC75D769A5ECAC0B6C /* Pods-MMTToolForDevice_Example-umbrella.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "Pods-MMTToolForDevice_Example-umbrella.h"; sourceTree = "<group>"; };
 		D187D89306B9A4829CA37701E97ACE03 /* Pods-MMTToolForDevice_Tests-acknowledgements.markdown */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; path = "Pods-MMTToolForDevice_Tests-acknowledgements.markdown"; sourceTree = "<group>"; };
+		D4665D8D3067F8337F5621D1DEDD9DDB /* MacDeviceIdentity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MacDeviceIdentity.swift; path = MMTToolForDevice/Classes/MacDeviceIdentity.swift; sourceTree = "<group>"; };
+		D79BCFF52F980DB2E043EFE036B763FA /* MMTToolForDevice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MMTToolForDevice.swift; path = MMTToolForDevice/Classes/MMTToolForDevice.swift; sourceTree = "<group>"; };
 		D9B84CE4471E5B15D4936A2D3F5009E1 /* Pods-MMTToolForDevice_Example-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "Pods-MMTToolForDevice_Example-dummy.m"; sourceTree = "<group>"; };
+		E6C5393C80804D1C08170FC52DB8E921 /* Size.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Size.swift; path = MMTToolForDevice/Classes/Size.swift; sourceTree = "<group>"; };
 		F4C96C578BC8D523E44E9E61D0DA3C03 /* Pods-MMTToolForDevice_Tests-dummy.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "Pods-MMTToolForDevice_Tests-dummy.m"; sourceTree = "<group>"; };
-		FB459022AB2A2FF9E93E37FD5AF1751F /* MMTToolForDevice.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = MMTToolForDevice.debug.xcconfig; sourceTree = "<group>"; };
 		FFBAEDA90FAD7D17A0958F5812C037C4 /* Pods-MMTToolForDevice_Example.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Pods-MMTToolForDevice_Example.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -83,7 +89,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B00343DD1DD9D8330CECB32774B0D6C2 /* Foundation.framework in Frameworks */,
+				E4BE8E85CBD3FE49B32B7C542023BBC0 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,35 +97,37 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1AF8C3F004A8FB3F8425259C40EC650A /* Foundation.framework in Frameworks */,
+				DB12C06DF9A4D5D445D05B97C93C7B9C /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E69CBE71B0AA2FC9D48E1EF43AB5189B /* Frameworks */ = {
+		EDA290972A1F7FDA8C51690A95EDB0FB /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0273FA089686168C0F9F8C03208BB6B1 /* Foundation.framework in Frameworks */,
+				B2D0C5F83B4E42F3C02C6A3A0AAF8F05 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1E4130D1890938B2A8B06AD9DFB39EF3 /* Development Pods */ = {
+		413D47C363739BCC408E84B4C1D26F17 /* Pod */ = {
 			isa = PBXGroup;
 			children = (
-				D68EAAC5B59E77BAE2E74EE30AF1FB3F /* MMTToolForDevice */,
+				10D638ADEEBCA9B681FC0955A84E14E7 /* LICENSE */,
+				A527C218AF50F3EAEB746ECA1C92FD71 /* MMTToolForDevice.podspec */,
+				63AEF92CA0D9D7A768A13548076FAD21 /* README.md */,
 			);
-			name = "Development Pods";
+			name = Pod;
 			sourceTree = "<group>";
 		};
 		50C7CE82EAD6DD4C0415BA7F912705C4 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A2C699C1A2B9B1CB4DAAD5D287C6AC2F /* MMTToolForDevice.framework */,
-				5083185F02469FDEDF09B3A087566A17 /* Pods_MMTToolForDevice_Example.framework */,
-				603590E6BD2608DA1CDA67E61EC7C618 /* Pods_MMTToolForDevice_Tests.framework */,
+				A2C699C1A2B9B1CB4DAAD5D287C6AC2F /* MMTToolForDevice */,
+				5083185F02469FDEDF09B3A087566A17 /* Pods-MMTToolForDevice_Example */,
+				603590E6BD2608DA1CDA67E61EC7C618 /* Pods-MMTToolForDevice_Tests */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -150,6 +158,54 @@
 			path = "Target Support Files/Pods-MMTToolForDevice_Example";
 			sourceTree = "<group>";
 		};
+		7AECBA61365544F357B06DE1C8710425 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				2CB74A84DF62E0DBFFA4715EF79E08A1 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		920B4C47C4E315F90BB7F991004DC396 /* MMTToolForDevice */ = {
+			isa = PBXGroup;
+			children = (
+				7BD51A083899407CFC016428215D379D /* Device.swift */,
+				D79BCFF52F980DB2E043EFE036B763FA /* MMTToolForDevice.swift */,
+				D4665D8D3067F8337F5621D1DEDD9DDB /* MacDeviceIdentity.swift */,
+				AC72A13F70944D17B59D4CF2 /* SimulatorDeviceVersion.swift */,
+				E6C5393C80804D1C08170FC52DB8E921 /* Size.swift */,
+				7141C9F52F0F48D61AC891788E37BF1F /* Type.swift */,
+				54D2BE63476BA38F44950856994616F4 /* Version.swift */,
+				413D47C363739BCC408E84B4C1D26F17 /* Pod */,
+				A65E1A32E854A06A58EEF6F3ED83D25D /* Support Files */,
+			);
+			name = MMTToolForDevice;
+			path = ../..;
+			sourceTree = "<group>";
+		};
+		9D2A9075C5C11F1F0CE179E96E55391B /* Development Pods */ = {
+			isa = PBXGroup;
+			children = (
+				920B4C47C4E315F90BB7F991004DC396 /* MMTToolForDevice */,
+			);
+			name = "Development Pods";
+			sourceTree = "<group>";
+		};
+		A65E1A32E854A06A58EEF6F3ED83D25D /* Support Files */ = {
+			isa = PBXGroup;
+			children = (
+				38E30D0B6626AFDB98E75FD39EAB9D47 /* MMTToolForDevice.modulemap */,
+				745A83AD1426BBEBDE1D3E4A043C9858 /* MMTToolForDevice-dummy.m */,
+				0C08148C72163DF060705CD66EF542CA /* MMTToolForDevice-Info.plist */,
+				3F83DFCB6A3906261DF33FF02DD6F8F0 /* MMTToolForDevice-prefix.pch */,
+				40FB5F5C409F1821CAD26A4E307AF316 /* MMTToolForDevice-umbrella.h */,
+				02E3F03E78257983B18724F1F7B03268 /* MMTToolForDevice.debug.xcconfig */,
+				887ED22B7F1AA1C2C6DF4798412E9CE5 /* MMTToolForDevice.release.xcconfig */,
+			);
+			name = "Support Files";
+			path = "Example/Pods/Target Support Files/MMTToolForDevice";
+			sourceTree = "<group>";
+		};
 		BDEFFDD8FFD724244C8532A711BC27C8 /* Pods-MMTToolForDevice_Tests */ = {
 			isa = PBXGroup;
 			children = (
@@ -170,84 +226,37 @@
 			isa = PBXGroup;
 			children = (
 				9D940727FF8FB9C785EB98E56350EF41 /* Podfile */,
-				1E4130D1890938B2A8B06AD9DFB39EF3 /* Development Pods */,
+				9D2A9075C5C11F1F0CE179E96E55391B /* Development Pods */,
 				D210D550F4EA176C3123ED886F8F87F5 /* Frameworks */,
 				50C7CE82EAD6DD4C0415BA7F912705C4 /* Products */,
 				5D1B6AEA0BDFD46BDA694208174D1ECD /* Targets Support Files */,
 			);
 			sourceTree = "<group>";
 		};
-		D1596EDB9D56D878946E8E75E0546B65 /* Support Files */ = {
-			isa = PBXGroup;
-			children = (
-				28A03D91ED98119CEC7AB0B6031D8619 /* MMTToolForDevice.modulemap */,
-				0AEC714A10D7D78C483572687DB87775 /* MMTToolForDevice-dummy.m */,
-				829DE68E23DB9A2CB0613E506F54BDFF /* MMTToolForDevice-Info.plist */,
-				798526D60EB64C6A83BD55B1F001FD65 /* MMTToolForDevice-prefix.pch */,
-				C7D342E265F4B526B4722ADF27067194 /* MMTToolForDevice-umbrella.h */,
-				FB459022AB2A2FF9E93E37FD5AF1751F /* MMTToolForDevice.debug.xcconfig */,
-				2D4565AA3FB8EFFE64540E56F5E866D9 /* MMTToolForDevice.release.xcconfig */,
-			);
-			name = "Support Files";
-			path = "Example/Pods/Target Support Files/MMTToolForDevice";
-			sourceTree = "<group>";
-		};
 		D210D550F4EA176C3123ED886F8F87F5 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				E4801F62A6B08CD9B5410329F1A18FDE /* iOS */,
+				7AECBA61365544F357B06DE1C8710425 /* iOS */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		D68EAAC5B59E77BAE2E74EE30AF1FB3F /* MMTToolForDevice */ = {
-			isa = PBXGroup;
-			children = (
-				9B11EAF5E5102C4D2AB7C4A3ECAD1DEC /* Device.swift */,
-				2E86AAB1E5E369FB7E2739EB7BD085E2 /* Size.swift */,
-				ACF94892F3F450A440640DF1832FB849 /* Type.swift */,
-				5DFBAF09323278181A71D52BFBF0887A /* Version.swift */,
-				EB6F79F4D6B4CEE8FD901089DEB183F3 /* Pod */,
-				D1596EDB9D56D878946E8E75E0546B65 /* Support Files */,
-			);
-			name = MMTToolForDevice;
-			path = ../..;
-			sourceTree = "<group>";
-		};
-		E4801F62A6B08CD9B5410329F1A18FDE /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				384DDA2CB25005BD6479B5987C619DD4 /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		EB6F79F4D6B4CEE8FD901089DEB183F3 /* Pod */ = {
-			isa = PBXGroup;
-			children = (
-				8633EAC5A0B59599E68C8FF18B122C00 /* LICENSE */,
-				0A9D84E4EDE9BCDF34F3C38D9AD9EAC0 /* MMTToolForDevice.podspec */,
-				6796895503B4E77B87600D302166AE11 /* README.md */,
-			);
-			name = Pod;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
-		13D7BE0211DEB3B3C50EFD3360267548 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				8A45B5EDB3DD018F20FC0A4233937E92 /* MMTToolForDevice-umbrella.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		4EA82EFB35D39D1C5AAD5A4B8A0BD514 /* Headers */ = {
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				7B74CBC1D865FACE4258F6C282E82730 /* Pods-MMTToolForDevice_Tests-umbrella.h in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6954B375428C396B9D825DAD3FAD70A4 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54A8FB969ABA764F9FCA5F2B433365CA /* MMTToolForDevice-umbrella.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,21 +283,21 @@
 			buildRules = (
 			);
 			dependencies = (
-				5A3A4505C1253AE728E4F04ACE37B476 /* PBXTargetDependency */,
+				19DB341953E1350252405E94D30DA7D6 /* PBXTargetDependency */,
 			);
 			name = "Pods-MMTToolForDevice_Tests";
 			productName = Pods_MMTToolForDevice_Tests;
-			productReference = 603590E6BD2608DA1CDA67E61EC7C618 /* Pods_MMTToolForDevice_Tests.framework */;
+			productReference = 603590E6BD2608DA1CDA67E61EC7C618 /* Pods-MMTToolForDevice_Tests */;
 			productType = "com.apple.product-type.framework";
 		};
 		54CF4BB1C85DA6932061624696BE9D51 /* MMTToolForDevice */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 771E1B5B50A8DECFD9A4AC0929401C8F /* Build configuration list for PBXNativeTarget "MMTToolForDevice" */;
+			buildConfigurationList = E1BFEEEA4445551F4210076220B095C1 /* Build configuration list for PBXNativeTarget "MMTToolForDevice" */;
 			buildPhases = (
-				13D7BE0211DEB3B3C50EFD3360267548 /* Headers */,
-				4F3E8443BAF5F597A9E3123A007B23A4 /* Sources */,
-				E69CBE71B0AA2FC9D48E1EF43AB5189B /* Frameworks */,
-				4701BCD882194F603AA21ED00A65F0F7 /* Resources */,
+				6954B375428C396B9D825DAD3FAD70A4 /* Headers */,
+				B8C1637E9CEE4AB812338FA5B27EF7C2 /* Sources */,
+				EDA290972A1F7FDA8C51690A95EDB0FB /* Frameworks */,
+				65A3196921B4AA2C884EC490C4363CE1 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -296,7 +305,7 @@
 			);
 			name = MMTToolForDevice;
 			productName = MMTToolForDevice;
-			productReference = A2C699C1A2B9B1CB4DAAD5D287C6AC2F /* MMTToolForDevice.framework */;
+			productReference = A2C699C1A2B9B1CB4DAAD5D287C6AC2F /* MMTToolForDevice */;
 			productType = "com.apple.product-type.framework";
 		};
 		E549763BB96553EAE584E0366DA09736 /* Pods-MMTToolForDevice_Example */ = {
@@ -311,11 +320,11 @@
 			buildRules = (
 			);
 			dependencies = (
-				EFFCB32F33352F8FCF90856DECE29199 /* PBXTargetDependency */,
+				DB624BAE20524C0650AC6F11DCE3A36E /* PBXTargetDependency */,
 			);
 			name = "Pods-MMTToolForDevice_Example";
 			productName = Pods_MMTToolForDevice_Example;
-			productReference = 5083185F02469FDEDF09B3A087566A17 /* Pods_MMTToolForDevice_Example.framework */;
+			productReference = 5083185F02469FDEDF09B3A087566A17 /* Pods-MMTToolForDevice_Example */;
 			productType = "com.apple.product-type.framework";
 		};
 /* End PBXNativeTarget section */
@@ -328,6 +337,7 @@
 				LastUpgradeCheck = 1600;
 			};
 			buildConfigurationList = 4821239608C13582E20E6DA73FD5F1F9 /* Build configuration list for PBXProject "Pods" */;
+			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -335,7 +345,8 @@
 				en,
 			);
 			mainGroup = CF1408CF629C7361332E53B88F7BD30C;
-			preferredProjectObjectVersion = 77;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
 			productRefGroup = 50C7CE82EAD6DD4C0415BA7F912705C4 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -348,14 +359,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		4701BCD882194F603AA21ED00A65F0F7 /* Resources */ = {
+		51A1CD2AC658D0333C5BBAA5AC4705AA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		51A1CD2AC658D0333C5BBAA5AC4705AA /* Resources */ = {
+		65A3196921B4AA2C884EC490C4363CE1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -380,15 +391,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4F3E8443BAF5F597A9E3123A007B23A4 /* Sources */ = {
+		B8C1637E9CEE4AB812338FA5B27EF7C2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				82986184B660B94904B785B2C3B5F9F9 /* Device.swift in Sources */,
-				75B304EF423D0490935F798DF5BC23FD /* MMTToolForDevice-dummy.m in Sources */,
-				004BA9FD3922B77AE04096FBD54883EF /* Size.swift in Sources */,
-				F98F7E3E0CD60FE4C96528E2506C8364 /* Type.swift in Sources */,
-				5272F0039A7683CCE219E5A719F4D645 /* Version.swift in Sources */,
+				D004AF55287DC53EF880CB0C0098CB69 /* Device.swift in Sources */,
+				41CE8B7CB1D2D89643EAA8C69F53CCD7 /* MMTToolForDevice.swift in Sources */,
+				C59CDCE30FE09E2D199ED2013E2BB31E /* MMTToolForDevice-dummy.m in Sources */,
+				884E0DAD4192B6A48D9A57F720BF35C4 /* MacDeviceIdentity.swift in Sources */,
+				AC72A13F70944D17B59D4CF1 /* SimulatorDeviceVersion.swift in Sources */,
+				B25116839E312BF546AA36C121141028 /* Size.swift in Sources */,
+				7696C94C906678A3B3A991AF56BECFE1 /* Type.swift in Sources */,
+				5462DCB24A36A33ED13C829F5844F21A /* Version.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -403,24 +417,24 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		5A3A4505C1253AE728E4F04ACE37B476 /* PBXTargetDependency */ = {
+		19DB341953E1350252405E94D30DA7D6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = "Pods-MMTToolForDevice_Example";
 			target = E549763BB96553EAE584E0366DA09736 /* Pods-MMTToolForDevice_Example */;
-			targetProxy = A88A48E19C3064D5422149F5277B6F88 /* PBXContainerItemProxy */;
+			targetProxy = 65DA588A93D7CD1029F40980037143EF /* PBXContainerItemProxy */;
 		};
-		EFFCB32F33352F8FCF90856DECE29199 /* PBXTargetDependency */ = {
+		DB624BAE20524C0650AC6F11DCE3A36E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = MMTToolForDevice;
 			target = 54CF4BB1C85DA6932061624696BE9D51 /* MMTToolForDevice */;
-			targetProxy = F3B6FFD07F7FF6BCB54193CB69C99037 /* PBXContainerItemProxy */;
+			targetProxy = 49D7855CC522E97A0F957FE497D7C6F6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		4EA07E9F5111D6DA223EC3AA8A421E60 /* Release */ = {
+		328A6498255F9F26A90B52C8E2A5D038 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2D4565AA3FB8EFFE64540E56F5E866D9 /* MMTToolForDevice.release.xcconfig */;
+			baseConfigurationReference = 887ED22B7F1AA1C2C6DF4798412E9CE5 /* MMTToolForDevice.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
@@ -437,7 +451,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Target Support Files/MMTToolForDevice/MMTToolForDevice-Info.plist";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -458,226 +472,7 @@
 			};
 			name = Release;
 		};
-		6ABD15F96498D31998B093F55D5922A0 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = BDB1E210D2AF36287B3DFC2F4FB05286 /* Pods-MMTToolForDevice_Tests.release.xcconfig */;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
-				CURRENT_PROJECT_VERSION = 1;
-				DEFINES_MODULE = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				ENABLE_MODULE_VERIFIER = NO;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests-Info.plist";
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MACH_O_TYPE = staticlib;
-				MODULEMAP_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests.modulemap";
-				OTHER_LDFLAGS = "";
-				OTHER_LIBTOOLFLAGS = "";
-				PODS_ROOT = "$(SRCROOT)";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.${PRODUCT_NAME:rfc1034identifier}";
-				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-				VERSIONING_SYSTEM = "apple-generic";
-				VERSION_INFO_PREFIX = "";
-			};
-			name = Release;
-		};
-		70C768DB1C652977A118F647914A94B1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8CDDADC2830A2819657AA0218B226AA3 /* Pods-MMTToolForDevice_Tests.debug.xcconfig */;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
-				CURRENT_PROJECT_VERSION = 1;
-				DEFINES_MODULE = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				ENABLE_MODULE_VERIFIER = NO;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests-Info.plist";
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MACH_O_TYPE = staticlib;
-				MODULEMAP_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests.modulemap";
-				OTHER_LDFLAGS = "";
-				OTHER_LIBTOOLFLAGS = "";
-				PODS_ROOT = "$(SRCROOT)";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.${PRODUCT_NAME:rfc1034identifier}";
-				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VERSIONING_SYSTEM = "apple-generic";
-				VERSION_INFO_PREFIX = "";
-			};
-			name = Debug;
-		};
-		7EB75BB366F2AB8FC6A10882EBD6EE24 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = FFBAEDA90FAD7D17A0958F5812C037C4 /* Pods-MMTToolForDevice_Example.debug.xcconfig */;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
-				CURRENT_PROJECT_VERSION = 1;
-				DEFINES_MODULE = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				ENABLE_MODULE_VERIFIER = NO;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Example/Pods-MMTToolForDevice_Example-Info.plist";
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MACH_O_TYPE = staticlib;
-				MODULEMAP_FILE = "Target Support Files/Pods-MMTToolForDevice_Example/Pods-MMTToolForDevice_Example.modulemap";
-				OTHER_LDFLAGS = "";
-				OTHER_LIBTOOLFLAGS = "";
-				PODS_ROOT = "$(SRCROOT)";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.${PRODUCT_NAME:rfc1034identifier}";
-				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VERSIONING_SYSTEM = "apple-generic";
-				VERSION_INFO_PREFIX = "";
-			};
-			name = Debug;
-		};
-		7EE7A78859F657F6BEFC651185B43192 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"POD_CONFIGURATION_RELEASE=1",
-					"$(inherited)",
-				);
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRIP_INSTALLED_PRODUCT = NO;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-				SYMROOT = "${SRCROOT}/../build";
-			};
-			name = Release;
-		};
-		A1516C0D4D85C91E04D329C1AB11F9CC /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = FB459022AB2A2FF9E93E37FD5AF1751F /* MMTToolForDevice.debug.xcconfig */;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
-				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
-				CURRENT_PROJECT_VERSION = 1;
-				DEFINES_MODULE = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				ENABLE_MODULE_VERIFIER = NO;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GCC_PREFIX_HEADER = "Target Support Files/MMTToolForDevice/MMTToolForDevice-prefix.pch";
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "Target Support Files/MMTToolForDevice/MMTToolForDevice-Info.plist";
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MODULEMAP_FILE = "Target Support Files/MMTToolForDevice/MMTToolForDevice.modulemap";
-				PRODUCT_MODULE_NAME = MMTToolForDevice;
-				PRODUCT_NAME = MMTToolForDevice;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ";
-				SWIFT_INSTALL_OBJC_HEADER = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VERSIONING_SYSTEM = "apple-generic";
-				VERSION_INFO_PREFIX = "";
-			};
-			name = Debug;
-		};
-		C8676C623CE7862954A9696D4897B9FE /* Release */ = {
+		50853B6B329C8D71E23D16603D015793 /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 15C21E06F1DD19BEE255A16BB3A77267 /* Pods-MMTToolForDevice_Example.release.xcconfig */;
 			buildSettings = {
@@ -695,7 +490,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Example/Pods-MMTToolForDevice_Example-Info.plist";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -717,7 +512,46 @@
 			};
 			name = Release;
 		};
-		D299434AB35E7FD6F7921C8EF24742FF /* Debug */ = {
+		8204E83BE3C5954DFF68626071C36134 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8CDDADC2830A2819657AA0218B226AA3 /* Pods-MMTToolForDevice_Tests.debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests-Info.plist";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests.modulemap";
+				OTHER_LDFLAGS = "";
+				OTHER_LIBTOOLFLAGS = "";
+				PODS_ROOT = "$(SRCROOT)";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.${PRODUCT_NAME:rfc1034identifier}";
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Debug;
+		};
+		90D4D09BCB6A4660E43ACBE9ECB6FE9A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -770,7 +604,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -783,14 +617,194 @@
 			};
 			name = Debug;
 		};
+		9553C89E183877A5CB2F3C6801BEC129 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"POD_CONFIGURATION_RELEASE=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRIP_INSTALLED_PRODUCT = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				SYMROOT = "${SRCROOT}/../build";
+			};
+			name = Release;
+		};
+		A3B1059BBF0D1B2773496EC7A3D87692 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FFBAEDA90FAD7D17A0958F5812C037C4 /* Pods-MMTToolForDevice_Example.debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Example/Pods-MMTToolForDevice_Example-Info.plist";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "Target Support Files/Pods-MMTToolForDevice_Example/Pods-MMTToolForDevice_Example.modulemap";
+				OTHER_LDFLAGS = "";
+				OTHER_LIBTOOLFLAGS = "";
+				PODS_ROOT = "$(SRCROOT)";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.${PRODUCT_NAME:rfc1034identifier}";
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Debug;
+		};
+		B7EEECB37A0F7232156DFE58CE6301FC /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BDB1E210D2AF36287B3DFC2F4FB05286 /* Pods-MMTToolForDevice_Tests.release.xcconfig */;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests-Info.plist";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "Target Support Files/Pods-MMTToolForDevice_Tests/Pods-MMTToolForDevice_Tests.modulemap";
+				OTHER_LDFLAGS = "";
+				OTHER_LIBTOOLFLAGS = "";
+				PODS_ROOT = "$(SRCROOT)";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.${PRODUCT_NAME:rfc1034identifier}";
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Release;
+		};
+		D7F1A1FBFF8643023BAF9FB18783B137 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 02E3F03E78257983B18724F1F7B03268 /* MMTToolForDevice.debug.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				"CODE_SIGN_IDENTITY[sdk=appletvos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_PREFIX_HEADER = "Target Support Files/MMTToolForDevice/MMTToolForDevice-prefix.pch";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Target Support Files/MMTToolForDevice/MMTToolForDevice-Info.plist";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MODULEMAP_FILE = "Target Support Files/MMTToolForDevice/MMTToolForDevice.modulemap";
+				PRODUCT_MODULE_NAME = MMTToolForDevice;
+				PRODUCT_NAME = MMTToolForDevice;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ";
+				SWIFT_INSTALL_OBJC_HEADER = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
 		4821239608C13582E20E6DA73FD5F1F9 /* Build configuration list for PBXProject "Pods" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D299434AB35E7FD6F7921C8EF24742FF /* Debug */,
-				7EE7A78859F657F6BEFC651185B43192 /* Release */,
+				90D4D09BCB6A4660E43ACBE9ECB6FE9A /* Debug */,
+				9553C89E183877A5CB2F3C6801BEC129 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -798,17 +812,17 @@
 		7394ADB3ABEE9522C8EA4D60CF0937DF /* Build configuration list for PBXNativeTarget "Pods-MMTToolForDevice_Example" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7EB75BB366F2AB8FC6A10882EBD6EE24 /* Debug */,
-				C8676C623CE7862954A9696D4897B9FE /* Release */,
+				A3B1059BBF0D1B2773496EC7A3D87692 /* Debug */,
+				50853B6B329C8D71E23D16603D015793 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		771E1B5B50A8DECFD9A4AC0929401C8F /* Build configuration list for PBXNativeTarget "MMTToolForDevice" */ = {
+		E1BFEEEA4445551F4210076220B095C1 /* Build configuration list for PBXNativeTarget "MMTToolForDevice" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1516C0D4D85C91E04D329C1AB11F9CC /* Debug */,
-				4EA07E9F5111D6DA223EC3AA8A421E60 /* Release */,
+				D7F1A1FBFF8643023BAF9FB18783B137 /* Debug */,
+				328A6498255F9F26A90B52C8E2A5D038 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -816,8 +830,8 @@
 		E357ACC716B7E8FCE40D3457AD2BA123 /* Build configuration list for PBXNativeTarget "Pods-MMTToolForDevice_Tests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				70C768DB1C652977A118F647914A94B1 /* Debug */,
-				6ABD15F96498D31998B093F55D5922A0 /* Release */,
+				8204E83BE3C5954DFF68626071C36134 /* Debug */,
+				B7EEECB37A0F7232156DFE58CE6301FC /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

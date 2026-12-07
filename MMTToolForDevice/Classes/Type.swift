@@ -15,6 +15,7 @@ public enum Type: String {
     #elseif os(OSX)
     case iMac
     case macMini
+    case macStudio
     case macPro
     case macBook
     case macBookAir

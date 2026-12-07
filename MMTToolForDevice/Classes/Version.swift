@@ -122,8 +122,86 @@ public enum Version: String {
     case iPodTouch6Gen
     case iPodTouch7Gen
 
-    /*** simulator ***/
+    // MARK: Simulator
     case simulator
+
+    // MARK: Simulator - iPhone
+    case simulatorIphone4_0Inch
+    case simulatorIphone4_7Inch
+    case simulatorIphone5_5Inch
+    case simulatorIphone5_8Inch
+    case simulatorIphone6_1Inch
+    case simulatorIphone6_3Inch
+    case simulatorIphone6_5Inch
+    case simulatorIphone6_7Inch
+    case simulatorIphone6_9Inch
+
+    // MARK: Simulator - iPad
+    case simulatorIpad7_9Inch
+    case simulatorIpad8_3Inch
+    case simulatorIpad9_7Inch
+    case simulatorIpad10_2Inch
+    case simulatorIpad10_5Inch
+    case simulatorIpad10_9Inch
+    case simulatorIpad11Inch
+    case simulatorIpad12_9Inch
+    case simulatorIpad13Inch
+
+    #if os(macOS)
+    /*** Mac ***/
+    case macBook12Inch2015
+    case macBook12Inch2016
+    case macBook12Inch2017
+    case macBookAirIntel2020
+    case macBookAirM1
+    case macBookAir13InchM2
+    case macBookAir15InchM2
+    case macBookAir13InchM3
+    case macBookAir15InchM3
+    case macBookAir13InchM4
+    case macBookAir15InchM4
+    case macBookAir13InchM5
+    case macBookAir15InchM5
+    case macBookPro13InchM1
+    case macBookPro14InchM1ProOrMax
+    case macBookPro16InchM1ProOrMax
+    case macBookPro13InchM2
+    case macBookPro14InchM2ProOrMax
+    case macBookPro16InchM2ProOrMax
+    case macBookPro14InchM3
+    case macBookPro14InchM3ProOrMax
+    case macBookPro16InchM3ProOrMax
+    case macBookPro14InchM4
+    case macBookPro14InchM4ProOrMax
+    case macBookPro16InchM4ProOrMax
+    case macBookPro14InchM5
+    case macBookPro14InchM5ProOrMax
+    case macBookPro16InchM5ProOrMax
+    case macBookPro14InchProLEDM5ProOrMax
+    case macBookPro16InchProLEDM5ProOrMax
+    case macBookPro14InchM6
+    case iMac24InchM1
+    case iMac24InchM3
+    case iMac24InchM4
+    case iMac24InchM6
+    case macMini2018
+    case macMiniM1
+    case macMiniM2
+    case macMiniM2Pro
+    case macMiniM4OrM4Pro
+    case macMiniM5Pro
+    case macMiniM6
+    case macStudioM1Max
+    case macStudioM1Ultra
+    case macStudioM2Max
+    case macStudioM2Ultra
+    case macStudioM3Ultra
+    case macStudioM4Max
+    case macStudioM5Max
+    case macStudioM5Ultra
+    case macPro2019
+    case macPro2023
+    #endif
 
     /*** unknown ***/
     case unknown
