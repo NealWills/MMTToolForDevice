@@ -1,6 +1,6 @@
 {
   "name": "MMTToolForDevice",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "summary": "Identify the iOS device model, screen size and type at runtime.",
   "description": "MMTToolForDevice is a lightweight, dependency-free Swift library for iOS that\n reports the device model, screen size and device type at runtime, and observes\n window size changes. It maps the hardware machine identifier (e.g. \"iPhone16,1\")\n to a readable model, supports iOS 13.0 and later, and stays up to date with the\n latest iPhone, iPad and iPod touch models.",
   "homepage": "https://github.com/NealWills/MMTToolForDevice",
@@ -13,7 +13,7 @@
   },
   "source": {
     "git": "https://github.com/NealWills/MMTToolForDevice.git",
-    "tag": "0.9.5"
+    "tag": "0.9.6"
   },
   "platforms": {
     "ios": "13.0"

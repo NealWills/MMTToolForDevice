@@ -22,23 +22,42 @@ up to date with the latest iPhone, iPad and iPod touch models.
 
 ## Requirements
 
-- iOS 13.0+
-- Swift 5.0+
-- Xcode 13 or later
+- iOS 13.0+ (macOS 13.1+ through Swift Package Manager)
+- Swift 5.5+
+- Xcode 13.2 or later
 
 ## Installation
 
-MMTToolForDevice is available through [CocoaPods](https://cocoapods.org). Add the
-following line to your `Podfile`:
+### Swift Package Manager
+
+Add the package in Xcode via **File > Add Package Dependencies...** and enter:
+
+```
+https://github.com/NealWills/MMTToolForDevice.git
+```
+
+Or declare it in your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "0.9.6")
+]
+```
+
+### CocoaPods
+
+CocoaPods Trunk became read-only on December 2, 2026 and no longer accepts new
+podspecs, so the latest version available through CocoaPods remains 0.9.4.
+Existing installations keep working:
 
 ```ruby
 pod 'MMTToolForDevice'
 ```
 
-Then run:
+Newer tags can still be consumed directly from Git:
 
-```bash
-pod install
+```ruby
+pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '0.9.6'
 ```
 
 ## Usage

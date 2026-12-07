@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'MMTToolForDevice'
-  s.version          = '0.9.5'
+  s.version          = '0.9.6'
   s.summary          = 'Identify the iOS device model, screen size and type at runtime.'
 
 # This description is used to generate tags and improve search results.
