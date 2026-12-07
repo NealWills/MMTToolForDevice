@@ -67,6 +67,81 @@ and height in points. The dimensions use the screen's fixed coordinate space,
 so they do not represent the window size or change with interface rotation.
 Omit the scene to read device information without screen dimensions.
 
+### Window size monitoring (iOS / macOS)
+
+Call the public API with a `UIWindow` (iOS 15+) or `NSWindow` (macOS).
+The library creates and retains one monitor per window, starts observation
+automatically, and shares it across weak delegates. All APIs and callbacks run
+on the main actor. No monitor property or explicit `start()` is needed.
+
+```swift
+MMTToolForDevice.addDelegate(self, window: window)
+MMTToolForDevice.addDelegate(layoutController, window: window)
+
+// Optional early removal, without affecting other listeners:
+MMTToolForDevice.removeDelegate(self, window: window)
+```
+
+Implement all four delegate methods:
+
+```swift
+func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {}
+func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {}
+func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {}
+func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {}
+```
+
+Released delegates disappear automatically; no `deinit` removal or async capture
+of `self` is needed. Each event uses a snapshot, so a delegate removed during a
+callback may still receive that event, but not subsequent ones. Callback order
+is unspecified. Repeated registration of the same object is ignored.
+Removing the last delegate stops observation and drops the library's monitor
+reference. If delegates are released without removal, the next observation
+event for that monitor stops it. The internal registry holds monitors, not
+windows. Released-window entries are pruned on the next registration change
+or when their monitor next handles an observation event. Registration emits no
+initial resize event. Advanced callers may still manage a `WindowSizeMonitor`
+directly.
+
+`size.width` and `size.height` are in points: window bounds on iOS, the window's
+content rectangle (excluding standard window chrome) on macOS, not safe-area
+dimensions. These never overwrite device/screen information.
+
+- The first changed size emits **begin**; later distinct sizes emit **resize**.
+- **End** means no observed size changes for 250 ms, not a confirmed pointer release.
+  Pausing while holding a resize handle can end a session; moving again begins another.
+- **Cancel** means an active session was interrupted by `stop()`, scene/app
+  deactivation, scene disconnection, or window closure. It does not roll back
+  the window size or detect an OS drag-cancel gesture.
+- Rotation and programmatic resizing are also reported. Moving a window without
+  changing its size emits nothing. Separate windows have separate sessions.
+- Deactivation suspends reporting; activation refreshes the baseline and resumes.
+  Explicit `stop()`, scene disconnection, and window closure stop observation.
+  Retain the monitor and call `stop()` before releasing it if a cancel callback is needed.
+
+UIKit observation uses a transparent, noninteractive autoresizing subview;
+AppKit uses window notifications. Neither replaces your window/scene delegate.
+The Example shows full-screen dimensions and two independent delegates' window
+dimensions/event counts. Its buttons remove/re-add the second delegate or
+release/recreate it without explicit removal, demonstrating weak registration.
+
+To run the real-window Appium checks, build/install the Example, open it in a
+floating window on an iPad simulator, and keep the bottom-right resize handle
+visible. With Appium's XCUITest driver installed and a local Appium server running:
+
+```sh
+SIMULATOR_UDID=<booted-iPad-UDID> node Example/Tests/window-monitor-appium.mjs
+```
+
+The script drags the system resize handle and checks both delegates' dimensions
+and event counts, removal/re-registration, and weak deallocation. It leaves the
+app running and does not reset its data. `APPIUM_URL` can override the default
+`http://127.0.0.1:4723` endpoint.
+If the simulator reports stale system-control coordinates, supply
+`RESIZE_HANDLE_X` and `RESIZE_HANDLE_Y` from the visible bottom-right corner
+(screen points, not screenshot pixels). The script tracks that corner as the
+window changes size. Do not manually move/resize the window during the test.
+
 ### Simulator versions
 
 On simulators only, `MMTToolForDevice.configDevice(windowScene:)` selects a

@@ -144,11 +144,238 @@ class Tests: XCTestCase {
         #endif
     }
     
+    @MainActor
+    func testWindowResizeLifecycleAndDebounce() async throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let monitor = WindowSizeMonitor(window: window)
+        let delegate = WindowResizeRecorder()
+        monitor.addDelegate(delegate)
+        monitor.start()
+        monitor.start()
+        window.layoutIfNeeded()
+        XCTAssertTrue(delegate.events.isEmpty)
+
+        resize(window, to: CGSize(width: 420, height: 620))
+        resize(window, to: CGSize(width: 420, height: 620))
+        try await Task.sleep(nanoseconds: 150_000_000)
+        resize(window, to: CGSize(width: 460, height: 640))
+        XCTAssertEqual(delegate.events.map(\.phase), ["begin", "resize"])
+        XCTAssertEqual(delegate.events.map(\.size), [
+            CGSize(width: 420, height: 620), CGSize(width: 460, height: 640)
+        ])
+
+        let ended = expectation(description: "Resize settles")
+        delegate.onEnd = { ended.fulfill() }
+        try await Task.sleep(nanoseconds: 150_000_000)
+        XCTAssertEqual(delegate.events.map(\.phase), ["begin", "resize"])
+        await fulfillment(of: [ended], timeout: 2)
+        XCTAssertEqual(delegate.events.map(\.phase), ["begin", "resize", "end"])
+        XCTAssertEqual(delegate.events.last?.size, CGSize(width: 460, height: 640))
+        XCTAssertEqual(monitor.currentSize, CGSize(width: 460, height: 640))
+        monitor.stop()
+        XCTAssertEqual(delegate.events.count, 3)
+    }
+
+    @MainActor
+    func testWindowMonitorsAreIndependentAndStopCancels() async {
+        let first = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let second = UIWindow(frame: CGRect(x: 0, y: 0, width: 500, height: 700))
+        let firstMonitor = WindowSizeMonitor(window: first)
+        let secondMonitor = WindowSizeMonitor(window: second)
+        let firstDelegate = WindowResizeRecorder()
+        let secondDelegate = WindowResizeRecorder()
+        firstMonitor.addDelegate(firstDelegate)
+        secondMonitor.addDelegate(secondDelegate)
+        firstMonitor.start()
+        secondMonitor.start()
+        resize(first, to: CGSize(width: 420, height: 620))
+        XCTAssertTrue(secondDelegate.events.isEmpty)
+        resize(second, to: CGSize(width: 540, height: 740))
+        firstMonitor.stop()
+        firstMonitor.stop()
+        resize(first, to: CGSize(width: 440, height: 640))
+
+        let ended = expectation(description: "Other window still ends")
+        secondDelegate.onEnd = { ended.fulfill() }
+        await fulfillment(of: [ended], timeout: 2)
+        XCTAssertEqual(firstDelegate.events.map(\.phase), ["begin", "cancel"])
+        XCTAssertEqual(firstDelegate.events.last?.size, CGSize(width: 420, height: 620))
+        XCTAssertEqual(secondDelegate.events.map(\.phase), ["begin", "end"])
+
+        firstMonitor.start()
+        XCTAssertEqual(firstMonitor.currentSize, CGSize(width: 440, height: 640))
+        resize(first, to: CGSize(width: 450, height: 650))
+        XCTAssertEqual(firstDelegate.events.map(\.phase), ["begin", "cancel", "begin"])
+        firstMonitor.stop()
+        secondMonitor.stop()
+    }
+
+    @MainActor
+    func testWindowResizeSuspendsAndResumes() async {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let monitor = WindowSizeMonitor(window: window)
+        let delegate = WindowResizeRecorder()
+        monitor.addDelegate(delegate)
+        monitor.start()
+        resize(window, to: CGSize(width: 420, height: 620))
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        resize(window, to: CGSize(width: 440, height: 640))
+        XCTAssertEqual(delegate.events.map(\.phase), ["begin", "cancel"])
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(monitor.currentSize, CGSize(width: 440, height: 640))
+        resize(window, to: CGSize(width: 460, height: 660))
+        let ended = expectation(description: "Resumed resize ends")
+        delegate.onEnd = { ended.fulfill() }
+        await fulfillment(of: [ended], timeout: 2)
+        XCTAssertEqual(delegate.events.map(\.phase), ["begin", "cancel", "begin", "end"])
+        XCTAssertEqual(delegate.events.last?.size, CGSize(width: 460, height: 660))
+        monitor.stop()
+    }
+
+    @MainActor
+    func testMultipleWindowDelegatesAndRemoval() async {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let monitor = WindowSizeMonitor(window: window)
+        let first = WindowResizeRecorder()
+        let second = WindowResizeRecorder()
+        XCTAssertTrue(monitor.start(delegates: [first, second, first]) === monitor)
+        XCTAssertTrue(monitor.isMonitoring)
+        resize(window, to: CGSize(width: 420, height: 620))
+        resize(window, to: CGSize(width: 440, height: 640))
+        let ended = expectation(description: "Both delegates receive end")
+        ended.expectedFulfillmentCount = 2
+        first.onEnd = { ended.fulfill() }
+        second.onEnd = { ended.fulfill() }
+        await fulfillment(of: [ended], timeout: 2)
+        XCTAssertEqual(first.events.map(\.phase), ["begin", "resize", "end"])
+        XCTAssertEqual(first.events.map(\.phase), second.events.map(\.phase))
+        XCTAssertEqual(first.events.map(\.size), second.events.map(\.size))
+
+        monitor.removeDelegate(second)
+        resize(window, to: CGSize(width: 460, height: 660))
+        monitor.stop()
+        XCTAssertEqual(first.events.map(\.phase), ["begin", "resize", "end", "begin", "cancel"])
+        XCTAssertEqual(second.events.map(\.phase), ["begin", "resize", "end"])
+    }
+
+    @MainActor
+    func testWindowDelegatesAreWeakAndCanRemoveThemselves() async {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let monitor = WindowSizeMonitor(window: window)
+        let remaining = WindowResizeRecorder()
+        var released: WindowResizeRecorder? = WindowResizeRecorder()
+        weak var weakDelegate = released
+        if let released = released { monitor.addDelegate(released) }
+        monitor.addDelegate(remaining)
+        released = nil
+        XCTAssertNil(weakDelegate)
+
+        let oneShot = WindowResizeRecorder()
+        oneShot.onBegin = { [weak oneShot, weak monitor] in
+            if let oneShot = oneShot { monitor?.removeDelegate(oneShot) }
+        }
+        monitor.addDelegate(oneShot)
+        monitor.start()
+        resize(window, to: CGSize(width: 420, height: 620))
+        resize(window, to: CGSize(width: 440, height: 640))
+        monitor.stop()
+        XCTAssertEqual(oneShot.events.map(\.phase), ["begin"])
+        XCTAssertEqual(remaining.events.map(\.phase), ["begin", "resize", "cancel"])
+    }
+
+    @MainActor
+    func testPublicDelegateRegistrationManagesWindowMonitors() async {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let otherWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 500, height: 700))
+        let first = WindowResizeRecorder()
+        let second = WindowResizeRecorder()
+        let other = WindowResizeRecorder()
+        MMTToolForDevice.addDelegate(first, window: window)
+        MMTToolForDevice.addDelegate(first, window: window)
+        MMTToolForDevice.addDelegate(second, window: window)
+        MMTToolForDevice.addDelegate(other, window: otherWindow)
+        resize(window, to: CGSize(width: 420, height: 620))
+        XCTAssertEqual(first.events.map(\.phase), ["begin"])
+        XCTAssertEqual(second.events.map(\.phase), ["begin"])
+        XCTAssertTrue(first.lastMonitor === second.lastMonitor)
+        XCTAssertTrue(other.events.isEmpty)
+        resize(otherWindow, to: CGSize(width: 520, height: 720))
+        XCTAssertFalse(first.lastMonitor === other.lastMonitor)
+
+        MMTToolForDevice.removeDelegate(second, window: window)
+        resize(window, to: CGSize(width: 440, height: 640))
+        XCTAssertEqual(first.events.map(\.phase), ["begin", "resize"])
+        XCTAssertEqual(second.events.map(\.phase), ["begin"])
+        MMTToolForDevice.removeDelegate(first, window: window)
+        XCTAssertNil(first.lastMonitor)
+        XCTAssertEqual(other.lastMonitor?.isMonitoring, true)
+        MMTToolForDevice.addDelegate(first, window: window)
+        resize(window, to: CGSize(width: 460, height: 660))
+        XCTAssertEqual(first.events.map(\.phase), ["begin", "resize", "begin"])
+        MMTToolForDevice.removeDelegate(first, window: window)
+        MMTToolForDevice.removeDelegate(other, window: otherWindow)
+    }
+
+    @MainActor
+    func testRegistrationPrunesMonitorForReleasedWindow() async {
+        let listener = WindowResizeRecorder()
+        weak var releasedWindow: UIWindow?
+        autoreleasepool {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            releasedWindow = window
+            MMTToolForDevice.addDelegate(listener, window: window)
+            resize(window, to: CGSize(width: 420, height: 620))
+            XCTAssertNotNil(listener.lastMonitor)
+        }
+        XCTAssertNil(releasedWindow)
+
+        let nextWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 500, height: 700))
+        MMTToolForDevice.addDelegate(listener, window: nextWindow)
+        XCTAssertNil(listener.lastMonitor)
+        resize(nextWindow, to: CGSize(width: 520, height: 720))
+        XCTAssertEqual(listener.events.map(\.phase), ["begin", "begin"])
+        MMTToolForDevice.removeDelegate(listener, window: nextWindow)
+    }
+
+    @MainActor
+    private func resize(_ window: UIWindow, to size: CGSize) {
+        window.bounds.size = size
+        window.layoutIfNeeded()
+    }
+
     func testPerformanceExample() {
         // This is an example of a performance test case.
         self.measure() {
             // Put the code you want to measure the time of here.
         }
+
     }
     
+}
+
+@MainActor
+private final class WindowResizeRecorder: WindowSizeMonitorDelegate {
+    var events: [(phase: String, size: CGSize)] = []
+    weak var lastMonitor: WindowSizeMonitor?
+    var onEnd: (() -> Void)?
+    var onBegin: (() -> Void)?
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {
+        lastMonitor = monitor
+        events.append(("begin", size))
+        onBegin?()
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {
+        events.append(("resize", size))
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {
+        events.append(("end", size))
+        onEnd?()
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {
+        events.append(("cancel", size))
+    }
 }

@@ -42,17 +42,50 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+class SceneDelegate: UIResponder, UIWindowSceneDelegate, WindowSizeMonitorDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene,
-              let controller = window?.rootViewController as? ViewController else {
+              let window = window,
+              let controller = window.rootViewController as? ViewController else {
             NSLog("MMTToolForDevice_Example: Could not find the Main storyboard's view controller.")
             return
         }
 
         let model = MMTToolForDevice.configDevice(windowScene: windowScene)
         controller.displayDeviceInfo(model)
+        MMTToolForDevice.addDelegate(self, window: window)
+        controller.observeWindowSize(window: window)
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        guard let window = window else { return }
+        MMTToolForDevice.removeDelegate(self, window: window)
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        guard let window = window else { return }
+        MMTToolForDevice.addDelegate(self, window: window)
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {
+        displayWindowSize(size, phase: "Began")
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {
+        displayWindowSize(size, phase: "Resizing")
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {
+        displayWindowSize(size, phase: "Ended")
+    }
+
+    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {
+        displayWindowSize(size, phase: "Cancelled")
+    }
+
+    private func displayWindowSize(_ size: CGSize, phase: String) {
+        (window?.rootViewController as? ViewController)?.displayWindowSize(size, phase: phase)
     }
 }

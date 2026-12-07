@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C3D50F7530314C378212AB01 /* WindowSizeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D50F7530314C378212AB02 /* WindowSizeMonitor.swift */; };
 		AC72A13F70944D17B59D4CF1 /* SimulatorDeviceVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC72A13F70944D17B59D4CF2 /* SimulatorDeviceVersion.swift */; };
 		41CE8B7CB1D2D89643EAA8C69F53CCD7 /* MMTToolForDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79BCFF52F980DB2E043EFE036B763FA /* MMTToolForDevice.swift */; };
 		5462DCB24A36A33ED13C829F5844F21A /* Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D2BE63476BA38F44950856994616F4 /* Version.swift */; };
@@ -43,6 +44,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C3D50F7530314C378212AB02 /* WindowSizeMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WindowSizeMonitor.swift; path = MMTToolForDevice/Classes/WindowSizeMonitor.swift; sourceTree = "<group>"; };
 		AC72A13F70944D17B59D4CF2 /* SimulatorDeviceVersion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SimulatorDeviceVersion.swift; path = MMTToolForDevice/Classes/SimulatorDeviceVersion.swift; sourceTree = "<group>"; };
 		02E3F03E78257983B18724F1F7B03268 /* MMTToolForDevice.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = MMTToolForDevice.debug.xcconfig; sourceTree = "<group>"; };
 		0C08148C72163DF060705CD66EF542CA /* MMTToolForDevice-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "MMTToolForDevice-Info.plist"; sourceTree = "<group>"; };
@@ -173,6 +175,7 @@
 				D79BCFF52F980DB2E043EFE036B763FA /* MMTToolForDevice.swift */,
 				D4665D8D3067F8337F5621D1DEDD9DDB /* MacDeviceIdentity.swift */,
 				AC72A13F70944D17B59D4CF2 /* SimulatorDeviceVersion.swift */,
+				C3D50F7530314C378212AB02 /* WindowSizeMonitor.swift */,
 				E6C5393C80804D1C08170FC52DB8E921 /* Size.swift */,
 				7141C9F52F0F48D61AC891788E37BF1F /* Type.swift */,
 				54D2BE63476BA38F44950856994616F4 /* Version.swift */,
@@ -400,6 +403,7 @@
 				C59CDCE30FE09E2D199ED2013E2BB31E /* MMTToolForDevice-dummy.m in Sources */,
 				884E0DAD4192B6A48D9A57F720BF35C4 /* MacDeviceIdentity.swift in Sources */,
 				AC72A13F70944D17B59D4CF1 /* SimulatorDeviceVersion.swift in Sources */,
+				C3D50F7530314C378212AB01 /* WindowSizeMonitor.swift in Sources */,
 				B25116839E312BF546AA36C121141028 /* Size.swift in Sources */,
 				7696C94C906678A3B3A991AF56BECFE1 /* Type.swift in Sources */,
 				5462DCB24A36A33ED13C829F5844F21A /* Version.swift in Sources */,

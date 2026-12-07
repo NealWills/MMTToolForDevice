@@ -52,6 +52,17 @@ public class MMTToolForDevice {
         MMTToolForDeviceTool.share.deviceModel = model
         return model
     }
+
+    /// Starts observing this window, sharing one monitor across weak delegates.
+    @MainActor
+    public class func addDelegate(_ delegate: WindowSizeMonitorDelegate, window: UIWindow) {
+        WindowSizeMonitorRegistry.addDelegate(delegate, window: window)
+    }
+
+    @MainActor
+    public class func removeDelegate(_ delegate: WindowSizeMonitorDelegate, window: UIWindow) {
+        WindowSizeMonitorRegistry.removeDelegate(delegate, window: window)
+    }
     #elseif os(macOS)
 
     /// Reads the Mac model and, optionally, the supplied screen's full dimensions.
@@ -68,6 +79,17 @@ public class MMTToolForDevice {
         model.version = identity.version
         MMTToolForDeviceTool.share.deviceModel = model
         return model
+    }
+
+    /// Starts observing this window, sharing one monitor across weak delegates.
+    @MainActor
+    public class func addDelegate(_ delegate: WindowSizeMonitorDelegate, window: NSWindow) {
+        WindowSizeMonitorRegistry.addDelegate(delegate, window: window)
+    }
+
+    @MainActor
+    public class func removeDelegate(_ delegate: WindowSizeMonitorDelegate, window: NSWindow) {
+        WindowSizeMonitorRegistry.removeDelegate(delegate, window: window)
     }
     #endif
 }
