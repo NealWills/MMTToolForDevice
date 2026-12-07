@@ -22,7 +22,7 @@ up to date with the latest iPhone, iPad and iPod touch models.
 
 ## Requirements
 
-- iOS 15.0+
+- iOS 13.0+
 - Swift 5.0+
 - Xcode 13 or later
 
@@ -69,7 +69,7 @@ Omit the scene to read device information without screen dimensions.
 
 ### Window size monitoring (iOS / macOS)
 
-Call the public API with a `UIWindow` (iOS 15+) or `NSWindow` (macOS).
+Call the public API with a `UIWindow` (iOS) or `NSWindow` (macOS).
 The library creates and retains one monitor per window, starts observation
 automatically, and shares it across weak delegates. All APIs and callbacks run
 on the main actor. No monitor property or explicit `start()` is needed.

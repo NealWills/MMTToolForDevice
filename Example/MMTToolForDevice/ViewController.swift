@@ -84,11 +84,22 @@ class ViewController: UIViewController {
         ])
     }
 
+    private static let pointsFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = false
+        formatter.maximumFractionDigits = 3
+        return formatter
+    }()
+
+    private func formatPoints(_ value: CGFloat) -> String {
+        Self.pointsFormatter.string(from: NSNumber(value: Double(value))) ?? "\(Double(value))"
+    }
+
     func displayDeviceInfo(_ model: MMTToolForDeviceModel) {
         let screenSize: String
         if let width = model.screenWidth, let height = model.screenHeight {
-            let number = FloatingPointFormatStyle<Double>.number.grouping(.never)
-            screenSize = "\(number.format(Double(width))) x \(number.format(Double(height))) pt"
+            screenSize = "\(formatPoints(width)) x \(formatPoints(height)) pt"
         } else {
             screenSize = "Unavailable"
         }
@@ -104,10 +115,9 @@ class ViewController: UIViewController {
 
     func displayWindowSize(_ size: CGSize, phase: String) {
         if phase != "Ready" { primaryEvents[phase, default: 0] += 1 }
-        let number = FloatingPointFormatStyle<Double>.number.grouping(.never)
         windowSizeLabel.text = """
             Delegate 1: SceneDelegate
-            Window: \(number.format(Double(size.width))) x \(number.format(Double(size.height))) pt
+            Window: \(formatPoints(size.width)) x \(formatPoints(size.height)) pt
             Resize: \(phase)
             \(eventCounts(primaryEvents))
             """
@@ -125,10 +135,9 @@ class ViewController: UIViewController {
         let observer = ExampleResizeObserver { [weak self] size, phase in
             guard let self = self else { return }
             self.observerEvents[phase, default: 0] += 1
-            let number = FloatingPointFormatStyle<Double>.number.grouping(.never)
             self.observerLabel.text = """
                 Delegate 2: ExampleResizeObserver
-                Window: \(number.format(Double(size.width))) x \(number.format(Double(size.height))) pt
+                Window: \(self.formatPoints(size.width)) x \(self.formatPoints(size.height)) pt
                 Resize: \(phase)
                 \(self.eventCounts(self.observerEvents))
                 """
