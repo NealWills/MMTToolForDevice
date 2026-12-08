@@ -136,9 +136,35 @@ func windowSizeMonitor(
 }
 ```
 
+To receive both the previous and new directions, optionally implement:
+
+```swift
+func windowSizeMonitor(
+    _ monitor: MMTToolForDeviceWindowSizeMonitor,
+    didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation,
+    to: MMTToolForDeviceWindowInterfaceOrientation
+) {
+    // Handle the observed transition from the old direction to the new one.
+}
+```
+
+Both callbacks have default empty implementations. If you implement both, each
+observed change calls `didRotateTo` followed by `didRotateFrom:to:` for that
+delegate. The latter is not a notification that an animation is about to begin.
+
+Query the current interface direction at any time on the main actor:
+
+```swift
+let orientation = MMTToolForDevice.currentInterfaceOrientation(window: window)
+```
+
+This reads the supplied window's scene directly, without requiring registration,
+emitting callbacks, or changing the `configDevice` snapshot. It returns `.unknown`
+if the window has no scene or the scene orientation is unavailable.
+
 The SDK converts UIKit's orientation to `MMTToolForDeviceWindowInterfaceOrientation`.
 Delegates that only listen for resize events do not need to implement this
-method. It reports changes to the monitored window scene's **interface**
+behavior. Both callbacks report changes to the monitored window scene's **interface**
 orientation, not physical device orientation. A 180-degree rotation is reported
 even when the window size stays the same; resizing alone or turning a device
 whose interface remains locked does not trigger it. Registration emits no initial
@@ -150,7 +176,7 @@ geometry changes; iOS 13-15 samples its interface orientation at 10 Hz while
 monitoring is active. Rotation callbacks run on the main actor and share the
 resize monitor's weak delegates, removal, stop, and suspension behavior.
 Reactivation refreshes the orientation baseline without reporting background
-rotations. This callback is unavailable on macOS.
+rotations. The rotation callbacks and query are unavailable on macOS.
 
 Released delegates disappear automatically; no `deinit` removal or async capture
 of `self` is needed. Each event uses a snapshot, so a delegate removed during a

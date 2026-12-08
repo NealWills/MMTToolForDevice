@@ -81,6 +81,34 @@ class MMTToolForDeviceTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testCurrentInterfaceOrientationReadsSceneWithoutChangingConfigurationOrEmittingEvents() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let systemOrientation: UIInterfaceOrientation
+        if #available(iOS 16.0, *) {
+            systemOrientation = scene.effectiveGeometry.interfaceOrientation
+        } else {
+            systemOrientation = scene.interfaceOrientation
+        }
+        let expected = try XCTUnwrap(expectedInterfaceOrientations[systemOrientation])
+        let window = UIWindow(windowScene: scene)
+        let unconnectedWindow = UIWindow(frame: .zero)
+        let model = MMTToolForDevice.configDevice()
+
+        XCTAssertEqual(MMTToolForDevice.currentInterfaceOrientation(window: window), expected)
+        XCTAssertEqual(MMTToolForDevice.currentInterfaceOrientation(window: unconnectedWindow), .unknown)
+        XCTAssertTrue(MMTToolForDeviceTool.share.deviceModel === model)
+        XCTAssertEqual(model.interfaceOrientation, .unknown)
+
+        let delegate = MMTToolForDeviceWindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [delegate])
+        defer { monitor.stop() }
+        XCTAssertEqual(MMTToolForDevice.currentInterfaceOrientation(window: window), expected)
+        XCTAssertTrue(delegate.orientations.isEmpty)
+        XCTAssertTrue(delegate.transitions.isEmpty)
+        XCTAssertTrue(delegate.events.isEmpty)
+    }
+
     func testSimulatorScreenSizesInBothOrientations() {
         let cases: [(UIUserInterfaceIdiom, CGFloat, CGFloat, MMTToolForDeviceVersion)] = [
             (.phone, 320, 568, .simulatorIphone4_0Inch),
@@ -411,6 +439,7 @@ class MMTToolForDeviceTests: XCTestCase {
         monitor.updateInterfaceOrientation(.portrait)
         otherMonitor.updateInterfaceOrientation(.portrait)
         XCTAssertTrue(first.orientations.isEmpty)
+        XCTAssertTrue(first.transitions.isEmpty)
         resize(window, to: CGSize(width: 500, height: 600))
         monitor.updateInterfaceOrientation(.portrait)
         XCTAssertTrue(first.orientations.isEmpty)
@@ -424,6 +453,11 @@ class MMTToolForDeviceTests: XCTestCase {
         XCTAssertEqual(first.orientations, [.landscapeLeft, .landscapeRight])
         XCTAssertEqual(first.orientations, second.orientations)
         XCTAssertTrue(other.orientations.isEmpty)
+        XCTAssertEqual(first.transitions.map { $0.from }, [.portrait, .landscapeLeft])
+        XCTAssertEqual(first.transitions.map { $0.to }, first.orientations)
+        XCTAssertEqual(second.transitions.map { $0.from }, [.portrait, .landscapeLeft])
+        XCTAssertEqual(second.transitions.map { $0.to }, second.orientations)
+        XCTAssertTrue(other.transitions.isEmpty)
         XCTAssertEqual(first.events.count, resizeCount)
         XCTAssertEqual(window.bounds.size, CGSize(width: 500, height: 600))
 
@@ -431,6 +465,9 @@ class MMTToolForDeviceTests: XCTestCase {
         monitor.updateInterfaceOrientation(.portraitUpsideDown)
         XCTAssertEqual(first.orientations, [.landscapeLeft, .landscapeRight, .portraitUpsideDown])
         XCTAssertEqual(second.orientations, [.landscapeLeft, .landscapeRight])
+        XCTAssertEqual(first.transitions.map { $0.from }, [.portrait, .landscapeLeft, .landscapeRight])
+        XCTAssertEqual(first.transitions.map { $0.to }, first.orientations)
+        XCTAssertEqual(second.transitions.count, 2)
     }
 
     @MainActor
@@ -458,6 +495,8 @@ class MMTToolForDeviceTests: XCTestCase {
         XCTAssertEqual(delegate.orientations, [.landscapeLeft, .portrait])
         monitor.updateInterfaceOrientation(.landscapeLeft)
         XCTAssertEqual(delegate.orientations, [.landscapeLeft, .portrait, .landscapeLeft])
+        XCTAssertEqual(delegate.transitions.map { $0.from }, [.portrait, .landscapeRight, .landscapeRight])
+        XCTAssertEqual(delegate.transitions.map { $0.to }, delegate.orientations)
     }
 
     @MainActor
@@ -505,10 +544,15 @@ class MMTToolForDeviceTests: XCTestCase {
 private final class MMTToolForDeviceWindowResizeRecorder: MMTToolForDeviceWindowSizeMonitorDelegate {
     var events: [(phase: String, size: CGSize)] = []
     var orientations: [MMTToolForDeviceWindowInterfaceOrientation] = []
+    var transitions: [(from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation)] = []
     weak var lastMonitor: MMTToolForDeviceWindowSizeMonitor?
     var onEnd: (() -> Void)?
     var onBegin: (() -> Void)?
     var onRotate: (() -> Void)?
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation) {
+        transitions.append((from, to))
+    }
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation) {
         lastMonitor = monitor

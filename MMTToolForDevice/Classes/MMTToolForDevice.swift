@@ -74,6 +74,13 @@ public class MMTToolForDevice {
         return model
     }
 
+    /// Reads the window scene's current orientation without registering a delegate or emitting events.
+    /// Returns `.unknown` if the window has no scene or its orientation is unavailable.
+    @MainActor
+    public class func currentInterfaceOrientation(window: UIWindow) -> MMTToolForDeviceWindowInterfaceOrientation {
+        MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene)
+    }
+
     /// Starts observing this window, sharing one monitor across weak delegates.
     @MainActor
     public class func addDelegate(_ delegate: MMTToolForDeviceWindowSizeMonitorDelegate, window: UIWindow) {

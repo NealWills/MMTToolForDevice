@@ -52,12 +52,15 @@ public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
     #if os(iOS)
     /// Reports a change in the window scene's interface orientation, not physical device rotation.
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation)
+    /// Reports the previous and new interface orientations after a change is observed.
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation)
     #endif
 }
 
 #if os(iOS)
 public extension MMTToolForDeviceWindowSizeMonitorDelegate {
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation) {}
 }
 #endif
 
@@ -224,7 +227,10 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         let previous = interfaceOrientation
         interfaceOrientation = orientation
         guard !isSuspended, previous != .unknown else { return }
-        notifyDelegates { $0.windowSizeMonitor(self, didRotateTo: orientation) }
+        notifyDelegates {
+            $0.windowSizeMonitor(self, didRotateTo: orientation)
+            $0.windowSizeMonitor(self, didRotateFrom: previous, to: orientation)
+        }
     }
     #endif
 
