@@ -416,6 +416,8 @@ struct MMTToolForDeviceTests {
         let model = MMTToolForDevice.configDevice()
         #expect(model.screenWidth == nil && model.screenHeight == nil)
         #expect(model.interfaceOrientation == .unknown)
+        #expect(model.iphoneDuoFoldStatus == .fullyOpen)
+        #expect(model.hingeStatus == .full)
         #expect(model.type == MMTToolForDeviceDevice.type())
         #expect(model.version == MMTToolForDeviceDevice.version())
         #expect(model.isSimulator == MMTToolForDeviceDevice.isSimulator())
@@ -712,6 +714,7 @@ struct MMTToolForDeviceTests {
         var expected = [
             "screenWidth: \(screenWidth) pt",
             "screenHeight: \(screenHeight) pt",
+            "Fold status: Fully open",
             "Version: \(MMTToolForDeviceDevice.version().rawValue)",
             "Type: \(MMTToolForDeviceDevice.type().rawValue)"
         ]
@@ -848,6 +851,8 @@ struct MMTToolForDeviceTests {
         #expect(withoutScreen.screenWidth == nil && withoutScreen.screenHeight == nil)
         #expect(withoutScreen.type == identity.type && withoutScreen.version == identity.version)
         #expect(withoutScreen.isSimulator == false && withoutScreen.simulatorFamily == nil)
+        #expect(withoutScreen.iphoneDuoFoldStatus == .full)
+        #expect(withoutScreen.hingeStatus == .fullyOpen)
         let screen = try #require(NSScreen.main, "Screen configuration tests require a logged-in desktop session")
         let withScreen = MMTToolForDevice.configDevice(screen: screen)
         #expect(withScreen.screenWidth == screen.frame.width && withScreen.screenHeight == screen.frame.height)

@@ -43,14 +43,17 @@ public enum MMTToolForDeviceWindowInterfaceOrientation: Equatable {
     #endif
 }
 
-#if os(iOS)
 /// A known iPhone Duo hinge position reported by UIKit.
 public enum MMTToolForDeviceHingeStatus: Equatable {
     case closed
     case partiallyOpen
     case fullyOpen
+
+    /// A convenience name for `.fullyOpen`.
+    public static var full: MMTToolForDeviceHingeStatus {
+        .fullyOpen
+    }
 }
-#endif
 
 /// Inferred resize sessions, not native drag gestures. All sizes are in points.
 /// `deviceType` is the device version (including simulator categories), not its family.
@@ -261,6 +264,10 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         guard let window = observedWindow(), status != hingeStatus else { return }
         let previous = hingeStatus
         hingeStatus = status
+        if let model = MMTToolForDeviceTool.share.deviceModel,
+           model.version == .iPhoneDuo || model.version == .simulatorIphoneDuo {
+            model.iphoneDuoFoldStatus = status
+        }
         guard let previous = previous else { return }
         let size = window.bounds.size
         let rotate = MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene)

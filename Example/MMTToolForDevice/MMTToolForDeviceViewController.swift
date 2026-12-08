@@ -38,6 +38,7 @@ class MMTToolForDeviceViewController: UIViewController {
     }()
     private let screenWidthLabel = UILabel()
     private let screenHeightLabel = UILabel()
+    private let iphoneDuoFoldStatusLabel = UILabel()
     private let rotationLabel = UILabel()
     private let rotationCountLabel = UILabel()
     private let rotationHingeLabel: UILabel = {
@@ -82,6 +83,7 @@ class MMTToolForDeviceViewController: UIViewController {
         configure(deviceNameLabel, style: .title2)
         configure(screenWidthLabel, style: .headline, monospaced: true)
         configure(screenHeightLabel, style: .headline, monospaced: true)
+        configure(iphoneDuoFoldStatusLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
         for detailLabel in [versionLabel, typeLabel, simulatorVersionLabel] {
             configure(detailLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
             detailLabel.lineBreakMode = .byCharWrapping
@@ -93,6 +95,7 @@ class MMTToolForDeviceViewController: UIViewController {
             label("Fixed display size", style: .footnote, color: .secondaryLabel),
             screenWidthLabel,
             screenHeightLabel,
+            iphoneDuoFoldStatusLabel,
             versionLabel,
             typeLabel,
             simulatorVersionLabel
@@ -300,12 +303,14 @@ class MMTToolForDeviceViewController: UIViewController {
         }
         screenWidthLabel.text = widthText
         screenHeightLabel.text = heightText
+        iphoneDuoFoldStatusLabel.text = "Fold status: \(title(for: model.iphoneDuoFoldStatus))"
         versionLabel.text = versionText
         typeLabel.text = typeText
         simulatorVersionLabel.text = simulatorVersion
         simulatorVersionLabel.isHidden = simulatorVersion == nil
         deviceSummary.accessibilityLabel = [
             deviceNameLabel.text, widthText, heightText, versionText, typeText, simulatorVersion,
+            "Fold status: \(title(for: model.iphoneDuoFoldStatus))",
             "Simulator: \(simulator)"
         ].compactMap { $0 }.joined(separator: "\n")
         displayInterfaceOrientation(model.interfaceOrientation)
@@ -337,13 +342,19 @@ class MMTToolForDeviceViewController: UIViewController {
             let label = isPrimary ? rotationHingeLabel : observerRotationLabel
             label.text = details
             label.isHidden = false
-            if isPrimary { windowSizeLabel.text = dimensions(size) }
+            if isPrimary {
+                windowSizeLabel.text = dimensions(size)
+                iphoneDuoFoldStatusLabel.text = "Fold status: \(title(for: hingeStatus))"
+            }
         case let .hinge(from, to, size, rotate):
             details = "Hinge: \(title(for: from)) \u{2192} \(title(for: to))\nWindow at update: \(dimensions(size))\nRotation at update: \(title(for: rotate))"
             countKey = "Hinge changes"
             let label = isPrimary ? hingeLabel : observerHingeLabel
             label.text = details
             label.isHidden = false
+            if isPrimary {
+                iphoneDuoFoldStatusLabel.text = "Fold status: \(title(for: to))"
+            }
         }
 
         NSLog("MMTToolForDevice_Example [%@] %@", listener.rawValue, details.replacingOccurrences(of: "\n", with: " | "))

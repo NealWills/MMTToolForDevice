@@ -97,6 +97,9 @@ The returned model's `interfaceOrientation` is a snapshot of the scene's
 current direction as `MMTToolForDeviceWindowInterfaceOrientation`. It is
 `.unknown` if the orientation is unavailable. Omit the scene to read device
 information without screen dimensions or a known orientation.
+The model also exposes `iphoneDuoFoldStatus` and the matching `hingeStatus`
+alias. Their initial value is `.fullyOpen` (`.full` is a convenience alias),
+and non-iPhone-Duo devices keep this value.
 
 ### Window size monitoring (iOS / macOS)
 

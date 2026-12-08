@@ -39,6 +39,15 @@ public class MMTToolForDeviceModel {
 
     /// The specific device model, or `.unknown` when it is not recognized.
     public internal(set) var version: MMTToolForDeviceVersion?
+
+    /// The iPhone Duo fold state. It defaults to `.fullyOpen` for the initial snapshot,
+    /// including all non-Duo devices.
+    public internal(set) var iphoneDuoFoldStatus: MMTToolForDeviceHingeStatus = .fullyOpen
+
+    /// The hinge status used by the window monitor callbacks.
+    public var hingeStatus: MMTToolForDeviceHingeStatus {
+        iphoneDuoFoldStatus
+    }
 }
 
 // MARK: - Shared device model
@@ -58,10 +67,13 @@ public class MMTToolForDevice {
         let model = MMTToolForDeviceModel()
         let screenSize = windowScene?.screen.fixedCoordinateSpace.bounds.size
         let type = MMTToolForDeviceDevice.type()
-        let screenWidth = screenSize?.width ?? 0.0
-        let screenHeight = screenSize?.height ?? 0.0
-        model.screenWidth = min(screenWidth, screenHeight)
-        model.screenHeight = max(screenWidth, screenHeight)
+        if let screenSize {
+            model.screenWidth = min(screenSize.width, screenSize.height)
+            model.screenHeight = max(screenSize.width, screenSize.height)
+        } else {
+            model.screenWidth = nil
+            model.screenHeight = nil
+        }
         model.interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(windowScene: windowScene)
         model.isSimulator = type == .simulator
         model.type = type
@@ -72,6 +84,7 @@ public class MMTToolForDevice {
         } else {
             model.version = MMTToolForDeviceDevice.version()
         }
+        model.iphoneDuoFoldStatus = .fullyOpen
         MMTToolForDeviceTool.share.deviceModel = model
         return model
     }
@@ -107,6 +120,7 @@ public class MMTToolForDevice {
         model.isSimulator = false
         model.type = identity.type
         model.version = identity.version
+        model.iphoneDuoFoldStatus = .fullyOpen
         MMTToolForDeviceTool.share.deviceModel = model
         return model
     }
