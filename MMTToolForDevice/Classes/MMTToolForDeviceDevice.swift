@@ -12,6 +12,17 @@
 import UIKit
 
 open class MMTToolForDeviceDevice {
+    /// The SDK release version, not the device model or OS version.
+    static public func sdkVersion() -> String {
+        // Keep in sync with the podspec version when preparing a release.
+        return "0.9.8"
+    }
+
+    /// A short description of what the SDK does.
+    static public func describe() -> String {
+        return "MMTToolForDevice identifies iOS devices and monitors window size and interface orientation."
+    }
+
     static fileprivate func getVersionCode() -> String {
         var systemInfo = utsname()
         uname(&systemInfo)

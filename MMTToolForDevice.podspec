@@ -8,8 +8,8 @@
 
 Pod::Spec.new do |s|
   s.name             = 'MMTToolForDevice'
-  s.version          = '0.9.6'
-  s.summary          = 'Identify the iOS device model, screen size and type at runtime.'
+  s.version          = '0.9.8'
+  s.summary          = 'Identify iOS devices and monitor window size and interface orientation.'
 
 # This description is used to generate tags and improve search results.
 #   * Think: What does it do? Why did you write it? What is the focus?
@@ -20,9 +20,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 MMTToolForDevice is a lightweight, dependency-free Swift library for iOS that
  reports the device model, screen size and device type at runtime, and observes
- window size changes. It maps the hardware machine identifier (e.g. "iPhone16,1")
- to a readable model, supports iOS 13.0 and later, and stays up to date with the
- latest iPhone, iPad and iPod touch models.
+ window size and interface orientation changes. It maps the hardware machine
+ identifier (e.g. "iPhone16,1") to a readable model, supports iOS 13.0 and
+ later, and stays up to date with the latest iPhone, iPad and iPod touch models.
                        DESC
 
   s.homepage         = 'https://github.com/NealWills/MMTToolForDevice'

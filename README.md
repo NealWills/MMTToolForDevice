@@ -17,6 +17,8 @@ up to date with the latest iPhone, iPad and iPod touch models.
 - 🍎 Readable device model — turn `"iPhone16,1"` into `MMTToolForDeviceDevice.version() == .iPhone15Pro`
 - 📐 Screen size — a `Comparable` `MMTToolForDeviceSize` enum (3.5" through 13", plus the foldable iPhone Duo)
 - 📱 Device type — `iPhone` / `iPad` / `iPod` / `simulator`
+- 🧭 Interface orientation — scene rotation callbacks with an SDK-owned enum
+- 🧪 Simulator family — identify iPhone, iPad, and iPod simulators
 - 🏝️ Convenience helpers — `isPhone()`, `isPad()`, `isPod()`, `isSimulator()`, `isRetina()`, `hasDynamicIsland`
 - 🔌 No dependencies, pure Swift, `#if os(iOS)` guarded
 
@@ -40,7 +42,7 @@ Or declare it in your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "0.9.6")
+    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "0.9.8")
 ]
 ```
 
@@ -57,13 +59,17 @@ pod 'MMTToolForDevice'
 Newer tags can still be consumed directly from Git:
 
 ```ruby
-pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '0.9.6'
+pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '0.9.8'
 ```
 
 ## Usage
 
 ```swift
 import MMTToolForDevice
+
+// SDK release version and capabilities (iOS)
+MMTToolForDeviceDevice.sdkVersion() // "0.9.8"
+MMTToolForDeviceDevice.describe()
 
 // Raw hardware identifier, e.g. "iPhone16,1"
 MMTToolForDeviceDevice.getDeviceCode()
