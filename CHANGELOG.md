@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-08
 
 ### Added
 
+- Recognize the iPhone Duo simulator as `.simulatorIphoneDuo`.
 - Add the optional `windowSizeMonitor(_:didChangeHingeFrom:to:size:rotate:)` delegate
   callback for iPhone Duo hinge transitions on iOS 27.1 and later.
+- Show device and screen information, resize events, rotations, and hinge changes
+  in the Example dashboard, with separate logs for both delegates.
 
 ### Breaking changes
 
