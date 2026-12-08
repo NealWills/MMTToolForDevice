@@ -4,8 +4,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const server = process.env.APPIUM_URL ?? 'http://127.0.0.1:4723';
 const bundleId = 'org.cocoapods.demo.MMTToolForDevice-Example';
 const args = process.argv.slice(2);
-assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--rotation'), 'Usage: node MMTToolForDeviceWindowMonitorAppium.mjs [--rotation]');
-const rotationOnly = args[0] === '--rotation';
+assert.ok(args.length === 0 || (args.length === 1 && ['--rotation', '--duo'].includes(args[0])), 'Usage: node MMTToolForDeviceWindowMonitorAppium.mjs [--rotation|--duo]');
+const mode = args[0];
 let sessionId = process.env.APPIUM_SESSION_ID;
 let screenHandle;
 if (process.env.RESIZE_HANDLE_X !== undefined || process.env.RESIZE_HANDLE_Y !== undefined) {
@@ -119,15 +119,23 @@ function verifyResize(before, after, bothDelegates) {
     if (bothDelegates) {
         assert.deepEqual(after.second.size, after.first.size);
         assert.deepEqual(changes(after.second, before.second), delta);
+        const context = /Device type: (\w+)\s+Orientation: (Portrait|Upside-down portrait|Landscape left|Landscape right|Unknown)\b/;
+        const primaryContext = after.first.text.match(context);
+        assert.ok(primaryContext, 'Expected resize device and interface orientation.');
+        assert.deepEqual(after.second.text.match(context)?.slice(1), primaryContext.slice(1));
     } else {
         assert.equal(after.second.text, before.second.text, 'Removed/released delegate must not receive events.');
     }
     console.log(JSON.stringify({ size: after.first.size, primaryEvents: delta, secondaryEvents: changes(after.second, before.second) }));
 }
 
-async function verifyWindowResizing() {
+async function ensureSecondaryObserver() {
     if (await label('releaseResizeObserver') === 'Create observer') await click('releaseResizeObserver');
     if (await label('toggleResizeObserver') === 'Add observer') await click('toggleResizeObserver');
+}
+
+async function verifyWindowResizing() {
+    await ensureSecondaryObserver();
     await sleep(800);
 
     let before = await snapshot();
@@ -204,6 +212,72 @@ async function verifyInterfaceRotation() {
     console.log('PASS: repeating the same orientation produces no extra callback');
 }
 
+async function verifyDuoDelegateEvents() {
+    assert.match(await label('deviceInfo'), /Simulator version: simulatorIphoneDuo/);
+    await ensureSecondaryObserver();
+    const originalAngle = await execute('mobile: getSimulatedHingeAngle', {});
+    const originalRotation = await command('GET', '/rotation');
+    const selectDisplay = (currentDisplayId) => command('POST', '/appium/settings', { settings: { currentDisplayId } });
+    const setRotation = (z) => command('POST', '/rotation', { x: 0, y: 0, z });
+    const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+    async function setAngle(angle) {
+        await execute('mobile: setSimulatedHingeAngle', { angle });
+        const actual = await execute('mobile: getSimulatedHingeAngle', {});
+        assert.ok(Math.abs(actual - angle) <= 1, `Expected ${angle} degrees, got ${actual}.`);
+        await sleep(1000);
+    }
+    async function listenerCounts() {
+        const text = await label('secondaryResizeInfo');
+        const counts = text.match(/Rotations: (\d+), Hinge changes: (\d+)/);
+        assert.ok(counts, `Expected secondary rotation and hinge counts: ${text}`);
+        return counts.slice(1).map(Number);
+    }
+
+    try {
+        await setAngle(180);
+        await selectDisplay(3);
+        await setRotation(0);
+        await sleep(400);
+        const initial = await rotationStatus();
+        assert.equal(initial.direction, 'Portrait');
+        const [rotationCount, hingeCount] = await listenerCounts();
+        const direction = 'Landscape left';
+        await setRotation(90);
+        const deadline = Date.now() + 5_000;
+        let status = await rotationStatus();
+        while (status.count === initial.count && Date.now() < deadline) {
+            await sleep(200);
+            status = await rotationStatus();
+        }
+        assert.deepEqual(status, { direction, count: initial.count + 1 });
+        const rotation = normalize(await label('rotationHingeInfo'));
+        assert.ok(rotation.startsWith(`Rotation: ${initial.direction} → ${direction} `), rotation);
+        assert.match(rotation, /Window at rotation: [\d.]+ x [\d.]+ pt Hinge at rotation: Fully open$/);
+        assert.ok(normalize(await label('secondaryResizeInfo')).includes(rotation), 'Both listeners must show the same rotation payload.');
+        assert.deepEqual(await listenerCounts(), [rotationCount + 1, hingeCount]);
+        console.log(`PASS: both listeners display ${rotation}`);
+
+        await setAngle(90);
+        const hinge = normalize(await label('hingeInfo'));
+        assert.match(hinge, new RegExp(`^Hinge: Fully open → Partially open Window at update: [\\d.]+ x [\\d.]+ pt Rotation at update: ${direction}$`));
+        assert.ok(normalize(await label('secondaryResizeInfo')).includes(hinge), 'Both listeners must show the same hinge payload.');
+        assert.deepEqual(await listenerCounts(), [rotationCount + 1, hingeCount + 1]);
+        console.log(`PASS: both listeners display ${hinge}`);
+
+        const primary = parseStatus(await label('primaryResizeInfo'));
+        const secondary = parseStatus(await label('secondaryResizeInfo'));
+        assert.match(primary.text, /Resize: Ended\s+Device type: simulatorIphoneDuo\s+Orientation: Landscape left/);
+        assert.match(secondary.text, /Resize: Ended\s+Device type: simulatorIphoneDuo\s+Orientation: Landscape left/);
+        assert.ok(primary.size?.[0] > primary.size?.[1], 'Expected a landscape window resize.');
+        assert.deepEqual(secondary.size, primary.size);
+        console.log(`PASS: both listeners display a ${primary.size.join(' x ')} pt resize with device and orientation`);
+    } finally {
+        await setAngle(originalAngle);
+        await selectDisplay(null);
+        await command('POST', '/rotation', originalRotation);
+    }
+}
+
 try {
     if (!sessionId) {
         assert.ok(process.env.SIMULATOR_UDID, 'Set SIMULATOR_UDID to the booted simulator ID.');
@@ -224,8 +298,10 @@ try {
         sessionId = session.sessionId;
     }
     await context(bundleId);
-    if (rotationOnly) {
+    if (mode === '--rotation') {
         await verifyInterfaceRotation();
+    } else if (mode === '--duo') {
+        await verifyDuoDelegateEvents();
     } else {
         await verifyWindowResizing();
     }

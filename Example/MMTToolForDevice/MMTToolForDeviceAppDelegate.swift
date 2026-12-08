@@ -69,27 +69,31 @@ class MMTToolForDeviceSceneDelegate: UIResponder, UIWindowSceneDelegate, MMTTool
         MMTToolForDevice.addDelegate(self, window: window)
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {
-        displayWindowSize(size, phase: "Began")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        display(.resize(phase: "Began", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {
-        displayWindowSize(size, phase: "Resizing")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        display(.resize(phase: "Resizing", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {
-        displayWindowSize(size, phase: "Ended")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        display(.resize(phase: "Ended", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {
-        displayWindowSize(size, phase: "Cancelled")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        display(.resize(phase: "Cancelled", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation) {
-        (window?.rootViewController as? MMTToolForDeviceViewController)?.displayInterfaceRotation(orientation)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
+        display(.rotation(from: from, to: to, size: size, hingeStatus: hingeStatus))
     }
 
-    private func displayWindowSize(_ size: CGSize, phase: String) {
-        (window?.rootViewController as? MMTToolForDeviceViewController)?.displayWindowSize(size, phase: phase)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        display(.hinge(from: from, to: to, size: size, rotate: rotate))
+    }
+
+    private func display(_ event: MMTToolForDeviceViewController.WindowEvent) {
+        (window?.rootViewController as? MMTToolForDeviceViewController)?.displayWindowEvent(event, from: .sceneDelegate)
     }
 }

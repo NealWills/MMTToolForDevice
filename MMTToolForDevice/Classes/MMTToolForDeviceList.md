@@ -204,9 +204,13 @@ distinguish the following cases:
 
 No window scene is required to read the family. The `version` field uses the
 scene's full-screen dimensions (not the window size) for the categories below.
-Without a scene or a matching size, it remains `.simulator`.
+Without a scene, it remains `.simulator`.
 
 ### iPhone Simulator Versions
+
+With a scene, `SIMULATOR_MODEL_IDENTIFIER` `iPhone19,4` selects
+`.simulatorIphoneDuo` for both folded and unfolded displays. Other identifiers
+use the size categories below, falling back to `.simulator` if none match.
 
 | Portrait width x height (pt) | `version` |
 | --- | --- |

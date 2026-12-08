@@ -10,6 +10,17 @@ import UIKit
 import MMTToolForDevice
 
 class MMTToolForDeviceViewController: UIViewController {
+    enum WindowEvent {
+        case resize(phase: String, size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+        case rotation(from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus)
+        case hinge(from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    }
+
+    enum Listener: String {
+        case sceneDelegate = "Scene delegate"
+        case secondaryObserver = "Secondary observer"
+    }
+
     private let dashboard = UIStackView()
     private let overview = UIStackView()
     private let actions = UIStackView()
@@ -18,21 +29,40 @@ class MMTToolForDeviceViewController: UIViewController {
     private let primarySummary = UIView()
     private let observerSummary = UIView()
     private let deviceNameLabel = UILabel()
-    private let modelLabel = UILabel()
-    private let screenLabel = UILabel()
+    private let versionLabel = UILabel()
+    private let typeLabel = UILabel()
+    private let simulatorVersionLabel: UILabel = {
+        let label = UILabel()
+        label.isHidden = true
+        return label
+    }()
+    private let screenWidthLabel = UILabel()
+    private let screenHeightLabel = UILabel()
     private let rotationLabel = UILabel()
     private let rotationCountLabel = UILabel()
+    private let rotationHingeLabel: UILabel = {
+        let label = UILabel()
+        label.isHidden = true
+        return label
+    }()
+    private let hingeLabel: UILabel = {
+        let label = UILabel()
+        label.isHidden = true
+        return label
+    }()
     private let windowSizeLabel = UILabel()
     private let resizePhaseLabel = UILabel()
+    private let primaryResizeLabel = UILabel()
     private let primaryCountsLabel = UILabel()
     private let observerStatusLabel = UILabel()
+    private let observerRotationLabel = UILabel()
+    private let observerHingeLabel = UILabel()
     private let observerCountsLabel = UILabel()
     private let toggleObserverButton = UIButton(type: .system)
     private let releaseObserverButton = UIButton(type: .system)
     private weak var monitoredWindow: UIWindow?
-    private var resizeObserver: MMTToolForDeviceExampleResizeObserver?
+    private var windowObserver: MMTToolForDeviceExampleWindowObserver?
     private var observerIsRegistered = false
-    private var rotationCount = 0
     private var primaryEvents: [String: Int] = [:]
     private var observerEvents: [String: Int] = [:]
 
@@ -50,17 +80,22 @@ class MMTToolForDeviceViewController: UIViewController {
                            background: UIColor(red: 0.22, green: 0.20, blue: 0.53, alpha: 1))
 
         configure(deviceNameLabel, style: .title2)
-        configure(screenLabel, style: .headline, monospaced: true)
-        configure(modelLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
-        modelLabel.lineBreakMode = .byCharWrapping
+        configure(screenWidthLabel, style: .headline, monospaced: true)
+        configure(screenHeightLabel, style: .headline, monospaced: true)
+        for detailLabel in [versionLabel, typeLabel, simulatorVersionLabel] {
+            configure(detailLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
+            detailLabel.lineBreakMode = .byCharWrapping
+        }
         stack([
             sectionTitle("Device", symbol: "iphone"),
             deviceNameLabel,
             divider(),
             label("Fixed display size", style: .footnote, color: .secondaryLabel),
-            screenLabel,
-            label("SDK model", style: .footnote, color: .secondaryLabel),
-            modelLabel
+            screenWidthLabel,
+            screenHeightLabel,
+            versionLabel,
+            typeLabel,
+            simulatorVersionLabel
         ], spacing: 8, in: deviceSummary, background: .secondarySystemGroupedBackground)
         makeAccessible(deviceSummary, identifier: "deviceInfo")
 
@@ -68,6 +103,10 @@ class MMTToolForDeviceViewController: UIViewController {
         configure(resizePhaseLabel, style: .subheadline, color: .secondaryLabel)
         configure(rotationLabel, style: .headline)
         configure(rotationCountLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
+        configure(rotationHingeLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
+        rotationHingeLabel.accessibilityIdentifier = "rotationHingeInfo"
+        configure(hingeLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
+        hingeLabel.accessibilityIdentifier = "hingeInfo"
         stack([label("Interface orientation", style: .footnote, color: .secondaryLabel),
                rotationLabel, rotationCountLabel], spacing: 4, in: rotationSummary)
         makeAccessible(rotationSummary, identifier: "interfaceRotationInfo")
@@ -77,7 +116,9 @@ class MMTToolForDeviceViewController: UIViewController {
             windowSizeLabel,
             resizePhaseLabel,
             divider(),
-            rotationSummary
+            rotationSummary,
+            rotationHingeLabel,
+            hingeLabel
         ], spacing: 8, in: UIView(), background: .secondarySystemGroupedBackground)
         stack([deviceSummary, windowCard], spacing: 12, in: overview)
         overview.distribution = .fillEqually
@@ -85,9 +126,13 @@ class MMTToolForDeviceViewController: UIViewController {
         configure(primaryCountsLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
         configure(observerStatusLabel, style: .subheadline, color: .secondaryLabel)
         configure(observerCountsLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
-        stack([label("Scene delegate", style: .headline), primaryCountsLabel], spacing: 4, in: primarySummary)
-        stack([label("Secondary observer", style: .headline), observerStatusLabel, observerCountsLabel],
-              spacing: 4, in: observerSummary)
+        for detailsLabel in [primaryResizeLabel, observerRotationLabel, observerHingeLabel] {
+            configure(detailsLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
+        }
+        stack([label(Listener.sceneDelegate.rawValue, style: .headline), primaryResizeLabel, primaryCountsLabel],
+              spacing: 4, in: primarySummary)
+        stack([label(Listener.secondaryObserver.rawValue, style: .headline), observerStatusLabel,
+               observerRotationLabel, observerHingeLabel, observerCountsLabel], spacing: 4, in: observerSummary)
         makeAccessible(primarySummary, identifier: "primaryResizeInfo")
         makeAccessible(observerSummary, identifier: "secondaryResizeInfo")
         configureControl(toggleObserverButton, identifier: "toggleResizeObserver", action: #selector(toggleObserver))
@@ -231,64 +276,110 @@ class MMTToolForDeviceViewController: UIViewController {
     }
 
     func displayDeviceInfo(_ model: MMTToolForDeviceModel) {
-        let screenSize: String
-        if let width = model.screenWidth, let height = model.screenHeight {
-            screenSize = "\(formatPoints(width)) x \(formatPoints(height)) pt"
-        } else {
-            screenSize = "Unavailable"
+        func dimensionText(_ value: CGFloat?) -> String {
+            value.map { "\(formatPoints($0)) pt" } ?? "Unavailable"
         }
 
-        let family = model.type?.rawValue ?? "Unknown device"
-        let version = model.version?.rawValue ?? "Unknown"
+        let widthText = "screenWidth: \(dimensionText(model.screenWidth))"
+        let heightText = "screenHeight: \(dimensionText(model.screenHeight))"
+        let type = model.type?.rawValue ?? "Unknown device"
+        let versionText = "Version: \(MMTToolForDeviceDevice.version().rawValue)"
+        let typeText = "Type: \(type)"
         let simulator = model.isSimulator.map { $0 ? "Yes" : "No" } ?? "Unknown"
+        let simulatorVersion: String?
         if model.isSimulator == true {
+            simulatorVersion = "Simulator version: \(model.version?.rawValue ?? "Unknown")"
             if let simulatorFamily = model.simulatorFamily, simulatorFamily != .unknown {
                 deviceNameLabel.text = "\(simulatorFamily.rawValue) Simulator"
             } else {
                 deviceNameLabel.text = "iOS Simulator"
             }
         } else {
-            deviceNameLabel.text = family
+            simulatorVersion = nil
+            deviceNameLabel.text = type
         }
-        screenLabel.text = screenSize
-        modelLabel.text = version
-        deviceSummary.accessibilityLabel = """
-            \(deviceNameLabel.text ?? family)
-            Model: \(version)
-            Simulator: \(simulator)
-            Fixed display: \(screenSize)
-            """
+        screenWidthLabel.text = widthText
+        screenHeightLabel.text = heightText
+        versionLabel.text = versionText
+        typeLabel.text = typeText
+        simulatorVersionLabel.text = simulatorVersion
+        simulatorVersionLabel.isHidden = simulatorVersion == nil
+        deviceSummary.accessibilityLabel = [
+            deviceNameLabel.text, widthText, heightText, versionText, typeText, simulatorVersion,
+            "Simulator: \(simulator)"
+        ].compactMap { $0 }.joined(separator: "\n")
         displayInterfaceOrientation(model.interfaceOrientation)
     }
 
-    func displayWindowSize(_ size: CGSize, phase: String) {
-        if phase != "Ready" { primaryEvents[phase, default: 0] += 1 }
-        let dimensions = "\(formatPoints(size.width)) x \(formatPoints(size.height)) pt"
-        windowSizeLabel.text = dimensions
-        resizePhaseLabel.text = phase == "Ready" ? "Monitoring window size" : "Resize: \(phase)"
-        primaryCountsLabel.text = eventCounts(primaryEvents, separator: " \u{00B7} ")
-        primarySummary.accessibilityLabel = """
-            Delegate 1: Scene delegate
-            Window: \(dimensions)
-            Resize: \(phase)
-            \(eventCounts(primaryEvents))
-            """
+    private func dimensions(_ size: CGSize) -> String {
+        "\(formatPoints(size.width)) x \(formatPoints(size.height)) pt"
     }
 
-    func displayInterfaceRotation(_ orientation: MMTToolForDeviceWindowInterfaceOrientation) {
-        rotationCount += 1
-        displayInterfaceOrientation(orientation)
+    func displayWindowEvent(_ event: WindowEvent, from listener: Listener) {
+        let isPrimary = listener == .sceneDelegate
+        let details: String
+        let countKey: String
+        switch event {
+        case let .resize(phase, size, deviceType, rotate):
+            let sizeText = dimensions(size)
+            details = "Window: \(sizeText)\nResize: \(phase)\nDevice type: \(deviceType.rawValue)\nOrientation: \(title(for: rotate))"
+            countKey = phase
+            if isPrimary {
+                windowSizeLabel.text = sizeText
+                resizePhaseLabel.text = "Resize: \(phase)"
+                primaryResizeLabel.text = details
+            } else {
+                observerStatusLabel.text = details
+            }
+        case let .rotation(from, to, size, hingeStatus):
+            details = "Rotation: \(title(for: from)) \u{2192} \(title(for: to))\nWindow at rotation: \(dimensions(size))\nHinge at rotation: \(title(for: hingeStatus))"
+            countKey = "Rotations"
+            let label = isPrimary ? rotationHingeLabel : observerRotationLabel
+            label.text = details
+            label.isHidden = false
+            if isPrimary { windowSizeLabel.text = dimensions(size) }
+        case let .hinge(from, to, size, rotate):
+            details = "Hinge: \(title(for: from)) \u{2192} \(title(for: to))\nWindow at update: \(dimensions(size))\nRotation at update: \(title(for: rotate))"
+            countKey = "Hinge changes"
+            let label = isPrimary ? hingeLabel : observerHingeLabel
+            label.text = details
+            label.isHidden = false
+        }
+
+        NSLog("MMTToolForDevice_Example [%@] %@", listener.rawValue, details.replacingOccurrences(of: "\n", with: " | "))
+        if isPrimary {
+            primaryEvents[countKey, default: 0] += 1
+            if case let .rotation(_, to, _, _) = event {
+                displayInterfaceOrientation(to)
+            }
+            updatePrimarySummary()
+        } else {
+            observerEvents[countKey, default: 0] += 1
+            updateObserverSummary()
+        }
+    }
+
+    private func title(for status: MMTToolForDeviceHingeStatus) -> String {
+        switch status {
+        case .closed: return "Closed"
+        case .partiallyOpen: return "Partially open"
+        case .fullyOpen: return "Fully open"
+        }
+    }
+
+    private func title(for orientation: MMTToolForDeviceWindowInterfaceOrientation) -> String {
+        switch orientation {
+        case .portrait: return "Portrait"
+        case .portraitUpsideDown: return "Upside-down portrait"
+        case .landscapeLeft: return "Landscape left"
+        case .landscapeRight: return "Landscape right"
+        case .unknown: return "Unknown"
+        }
     }
 
     private func displayInterfaceOrientation(_ orientation: MMTToolForDeviceWindowInterfaceOrientation) {
-        let direction: String
-        switch orientation {
-        case .portrait: direction = "Portrait"
-        case .portraitUpsideDown: direction = "Upside-down portrait"
-        case .landscapeLeft: direction = "Landscape left"
-        case .landscapeRight: direction = "Landscape right"
-        case .unknown: direction = "Unknown"
-        }
+        let direction = title(for: orientation)
+        let rotationCount = primaryEvents["Rotations", default: 0]
         rotationLabel.text = direction
         rotationCountLabel.text = rotationCount == 1 ? "1 rotation" : "\(rotationCount) rotations"
         rotationSummary.accessibilityLabel = "Rotation: \(direction)\nRotations: \(rotationCount)"
@@ -296,39 +387,36 @@ class MMTToolForDeviceViewController: UIViewController {
 
     func observeWindowSize(window: UIWindow) {
         monitoredWindow = window
-        displayWindowSize(window.bounds.size, phase: "Ready")
+        let sizeText = dimensions(window.bounds.size)
+        windowSizeLabel.text = sizeText
+        resizePhaseLabel.text = "Monitoring window size"
+        primaryResizeLabel.text = "Window: \(sizeText)\nResize: Ready"
+        updatePrimarySummary()
         createObserver()
     }
 
     private func createObserver() {
         guard let window = monitoredWindow else { return }
         observerEvents = [:]
-        let observer = MMTToolForDeviceExampleResizeObserver { [weak self] size, phase in
-            guard let self = self else { return }
-            self.observerEvents[phase, default: 0] += 1
-            let dimensions = "\(self.formatPoints(size.width)) x \(self.formatPoints(size.height)) pt"
-            self.observerStatusLabel.text = "\(phase) \u{00B7} \(dimensions)"
-            self.observerCountsLabel.text = self.eventCounts(self.observerEvents, separator: " \u{00B7} ")
-            self.observerSummary.accessibilityLabel = """
-                Delegate 2: Resize observer
-                Window: \(dimensions)
-                Resize: \(phase)
-                \(self.eventCounts(self.observerEvents))
-                """
+        observerStatusLabel.text = "Ready"
+        for label in [observerRotationLabel, observerHingeLabel] {
+            label.text = nil
+            label.isHidden = true
         }
-        resizeObserver = observer
+        let observer = MMTToolForDeviceExampleWindowObserver { [weak self] event in
+            self?.displayWindowEvent(event, from: .secondaryObserver)
+        }
+        windowObserver = observer
         MMTToolForDevice.addDelegate(observer, window: window)
         observerIsRegistered = true
-        observerStatusLabel.text = "Ready"
-        observerCountsLabel.text = eventCounts(observerEvents, separator: " \u{00B7} ")
-        observerSummary.accessibilityLabel = "Delegate 2: Ready\n\(eventCounts(observerEvents))"
+        updateObserverSummary()
         toggleObserverButton.isEnabled = true
         toggleObserverButton.setTitle("Remove observer", for: .normal)
         releaseObserverButton.setTitle("Release observer", for: .normal)
     }
 
     @objc private func toggleObserver() {
-        guard let window = monitoredWindow, let observer = resizeObserver else { return }
+        guard let window = monitoredWindow, let observer = windowObserver else { return }
         if observerIsRegistered {
             MMTToolForDevice.removeDelegate(observer, window: window)
         } else {
@@ -339,50 +427,72 @@ class MMTToolForDeviceViewController: UIViewController {
     }
 
     @objc private func releaseOrCreateObserver() {
-        guard resizeObserver != nil else {
+        guard windowObserver != nil else {
             createObserver()
             return
         }
-        weak var releasedObserver = resizeObserver
+        weak var releasedObserver = windowObserver
         // Deliberately omit removeDelegate: the monitor must not retain this object.
-        resizeObserver = nil
+        windowObserver = nil
         observerIsRegistered = false
         let didRelease = releasedObserver == nil
         observerStatusLabel.text = didRelease ? "Released" : "Still retained"
-        observerSummary.accessibilityLabel = "Delegate 2 released: \(didRelease ? "Yes" : "No")\n\(eventCounts(observerEvents))"
+        updateObserverSummary(heading: "Delegate 2 released: \(didRelease ? "Yes" : "No")")
         toggleObserverButton.isEnabled = false
         releaseObserverButton.setTitle("Create observer", for: .normal)
     }
 
+    private func updatePrimarySummary() {
+        primaryCountsLabel.text = eventCounts(primaryEvents, separator: " \u{00B7} ")
+        primarySummary.accessibilityLabel = ["Delegate 1: Scene delegate", primaryResizeLabel.text, eventCounts(primaryEvents)]
+            .compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private func updateObserverSummary(heading: String = "Delegate 2: Secondary observer") {
+        observerCountsLabel.text = eventCounts(observerEvents, separator: " \u{00B7} ")
+        observerSummary.accessibilityLabel = [
+            heading, observerStatusLabel.text, observerRotationLabel.text, observerHingeLabel.text, eventCounts(observerEvents)
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
     private func eventCounts(_ counts: [String: Int], separator: String = ", ") -> String {
-        ["Began", "Resizing", "Ended", "Cancelled"]
+        let resizeCounts = ["Began", "Resizing", "Ended", "Cancelled"]
             .map { "\($0): \(counts[$0, default: 0])" }
             .joined(separator: separator)
+        return "\(resizeCounts)\nRotations: \(counts["Rotations", default: 0])\(separator)Hinge changes: \(counts["Hinge changes", default: 0])"
     }
 }
 
 @MainActor
-private final class MMTToolForDeviceExampleResizeObserver: MMTToolForDeviceWindowSizeMonitorDelegate {
-    private let onEvent: (CGSize, String) -> Void
+private final class MMTToolForDeviceExampleWindowObserver: MMTToolForDeviceWindowSizeMonitorDelegate {
+    private let onEvent: (MMTToolForDeviceViewController.WindowEvent) -> Void
 
-    init(onEvent: @escaping (CGSize, String) -> Void) {
+    init(onEvent: @escaping (MMTToolForDeviceViewController.WindowEvent) -> Void) {
         self.onEvent = onEvent
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {
-        onEvent(size, "Began")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        onEvent(.resize(phase: "Began", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {
-        onEvent(size, "Resizing")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        onEvent(.resize(phase: "Resizing", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {
-        onEvent(size, "Ended")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        onEvent(.resize(phase: "Ended", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {
-        onEvent(size, "Cancelled")
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        onEvent(.resize(phase: "Cancelled", size: size, deviceType: deviceType, rotate: rotate))
+    }
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
+        onEvent(.rotation(from: from, to: to, size: size, hingeStatus: hingeStatus))
+    }
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        onEvent(.hinge(from: from, to: to, size: size, rotate: rotate))
     }
 }
 

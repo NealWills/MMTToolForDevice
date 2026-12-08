@@ -135,6 +135,7 @@ public enum MMTToolForDeviceVersion: String {
     case simulatorIphone6_5Inch
     case simulatorIphone6_7Inch
     case simulatorIphone6_9Inch
+    case simulatorIphoneDuo
 
     // MARK: Simulator - iPad
     case simulatorIpad7_9Inch

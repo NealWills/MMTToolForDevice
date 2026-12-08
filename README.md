@@ -117,38 +117,48 @@ Conform to `MMTToolForDeviceWindowSizeMonitorDelegate` and implement all four
 resize methods:
 
 ```swift
-func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {}
-func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {}
-func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {}
-func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
 ```
+
+These signatures replace the old size-only callbacks; update all four delegate
+implementations. `deviceType` is a **model version**, not `MMTToolForDeviceType`:
+it reports the physical device model, the Mac model, or a simulator category
+such as `.simulatorIphoneDuo`. Simulator classification uses the monitored
+scene's full-screen dimensions, never its resizable window size, and falls back
+to `.simulator` without a scene or a recognized category.
+
+`rotate` is read from the monitored window's current scene at each callback,
+including end and cancellation. It is `.unknown` without a scene, when the
+orientation is unavailable, or on macOS. Neither parameter changes the shared
+`configDevice` snapshot. Every delegate receiving an event gets the same values.
 
 On iOS, optionally implement the interface-rotation callback on the same delegate:
 
 ```swift
 func windowSizeMonitor(
     _ monitor: MMTToolForDeviceWindowSizeMonitor,
-    didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation
-) {
-    // Update orientation-dependent UI using .portrait, .landscapeLeft, etc.
-}
-```
-
-To receive both the previous and new directions, optionally implement:
-
-```swift
-func windowSizeMonitor(
-    _ monitor: MMTToolForDeviceWindowSizeMonitor,
     didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation,
-    to: MMTToolForDeviceWindowInterfaceOrientation
+    to: MMTToolForDeviceWindowInterfaceOrientation,
+    size: CGSize,
+    hingeStatus: MMTToolForDeviceHingeStatus
 ) {
-    // Handle the observed transition from the old direction to the new one.
+    // Use the completed rotation's direction and window size in points.
 }
 ```
 
-Both callbacks have default empty implementations. If you implement both, each
-observed change calls `didRotateTo` followed by `didRotateFrom:to:` for that
-delegate. The latter is not a notification that an animation is about to begin.
+This single callback has a default empty implementation and replaces both
+`didRotateTo` and the old `didRotateFrom:to:` signature. If a UIKit transition
+coordinator is active, the monitor waits for its completion before reading
+`window.bounds.size`; otherwise it reads the size after laying out the window.
+`size` is not the fixed screen size or the last cached resize sample.
+`hingeStatus` is the latest known hinge state when the rotation completes.
+Non-iPhone-Duo devices report `.fullyOpen`; iPhone Duo also temporarily reports
+`.fullyOpen` until its first known hinge update (or if hinge data is unavailable).
+Interrupted rotations are discarded on suspension or stop. Orientation updates
+during an active transition are coalesced into its final `from`/`to` pair.
 
 Query the current interface direction at any time on the main actor:
 
@@ -162,7 +172,7 @@ if the window has no scene or the scene orientation is unavailable.
 
 The SDK converts UIKit's orientation to `MMTToolForDeviceWindowInterfaceOrientation`.
 Delegates that only listen for resize events do not need to implement this
-behavior. Both callbacks report changes to the monitored window scene's **interface**
+behavior. The callback reports changes to the monitored window scene's **interface**
 orientation, not physical device orientation. A 180-degree rotation is reported
 even when the window size stays the same; resizing alone or turning a device
 whose interface remains locked does not trigger it. Registration emits no initial
@@ -174,7 +184,32 @@ geometry changes; iOS 13-15 samples its interface orientation at 10 Hz while
 monitoring is active. Rotation callbacks run on the main actor and share the
 resize monitor's weak delegates, removal, stop, and suspension behavior.
 Reactivation refreshes the orientation baseline without reporting background
-rotations. The rotation callbacks and query are unavailable on macOS.
+rotations. The rotation callback and query are unavailable on macOS.
+
+On iPhone Duo, optionally observe folding and unfolding with a separate callback:
+
+```swift
+func windowSizeMonitor(
+    _ monitor: MMTToolForDeviceWindowSizeMonitor,
+    didChangeHingeFrom from: MMTToolForDeviceHingeStatus,
+    to: MMTToolForDeviceHingeStatus,
+    size: CGSize,
+    rotate: MMTToolForDeviceWindowInterfaceOrientation
+) {
+    // Use the hinge transition and the window size at the time of the update.
+}
+```
+
+This callback uses `UIHingeInteraction` (build with Xcode 27.1+ and run on
+iOS 27.1+). It reports transitions between `.closed`, `.partiallyOpen`, and
+`.fullyOpen`. The first known status establishes a baseline; unknown statuses,
+unavailable hinge data, and repeated statuses don't emit events. `size` is the
+current `window.bounds.size` in points, not the eventual size after a resize
+animation. Hinge updates use the window's UIKit view hierarchy and are
+independent of resize and rotation events. `rotate` is sampled directly from the
+window scene at dispatch, or `.unknown` without a scene or known orientation;
+it does not emit a rotation callback. Existing delegates can omit this
+callback. The Example's Live Window card shows the latest transition.
 
 Released delegates disappear automatically; no `deinit` removal or async capture
 of `self` is needed. Each event uses a snapshot, so a delegate removed during a
@@ -206,10 +241,16 @@ dimensions. These never overwrite device/screen information.
 
 UIKit observation uses a transparent, noninteractive autoresizing subview;
 AppKit uses window notifications. Neither replaces your window/scene delegate.
-The Example dashboard shows the detected device and fixed display size,
-alongside the live window size and interface orientation. The Listener
-Debugger shows both delegates' event counts and lets you remove/re-add or
-release/recreate the secondary observer to demonstrate weak registration.
+The Example dashboard shows the device version, type, and fixed display
+`screenWidth` and `screenHeight` in points, alongside the live window size
+and interface orientation. On simulators it also
+shows the scene-specific **Simulator version**, such as `simulatorIphoneDuo`;
+the regular **Version** and **Type** both show `simulator`. The Live Window card
+shows the scene delegate's latest rotation and hinge events. The Listener Debugger
+shows both delegates' counts and resize details, plus the secondary observer's
+latest rotation and hinge events. Both delegates log each event and its payload
+to the Xcode console, tagged `Scene delegate` or `Secondary observer`.
+Remove/re-add or release/recreate the secondary observer to compare delivery.
 
 To test interface rotation with Appium, build/install the Example on an iPhone
 simulator, disable rotation lock, and start in portrait. With a local Appium
@@ -224,6 +265,10 @@ including a 180-degree rotation between landscape orientations. Each change
 must produce exactly one callback with the correct direction. Repeating
 portrait must produce no new callback, and the device information must stay
 unchanged.
+
+On an already booted iPhone Duo, use `--duo` instead of `--rotation` to check
+that both Example delegates show the same resize, rotation, and hinge event payloads.
+This requires an XCUITest driver with simulated hinge angle commands.
 
 To run the real-window Appium checks, build/install the Example, open it in a
 floating window on an iPad simulator, and keep the bottom-right resize handle
@@ -248,9 +293,9 @@ On simulators only, `MMTToolForDevice.configDevice(windowScene:)` selects a
 `simulatorIphone...Inch` or `simulatorIpad...Inch` version using the scene's
 full-screen point dimensions. The simulator model identifier determines the
 iPhone/iPad family, falling back to the device idiom when unavailable; this also
-supports iPhone-only apps running on iPad simulators. Without a scene, or when the
-dimensions are not recognized, the version remains `.simulator`. The type
-remains `.simulator` and `isSimulator` remains `true`.
+supports iPhone-only apps running on iPad simulators. Without a scene, the
+version remains `.simulator`. The type remains `.simulator` and `isSimulator`
+remains `true`.
 
 Read `model.simulatorFamily` to distinguish `.iPhone`, `.iPad`, `.iPod`, and
 `.unknown` without inspecting the version. This works without a window scene
@@ -260,6 +305,10 @@ Real-device and macOS identification are unchanged, and the legacy
 `MMTToolForDeviceDevice.version()` continues to return `.simulator` on simulators.
 
 #### iPhone
+
+With a scene, the iPhone Duo (`iPhone19,4`) reports `.simulatorIphoneDuo`
+regardless of its folded or unfolded screen dimensions. Size-based categories
+below apply to other iPhones; unmatched sizes fall back to `.simulator`.
 
 | Portrait width x height (pt)      | Version                     |
 | --------------------------------- | --------------------------- |

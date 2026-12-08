@@ -58,8 +58,10 @@ public class MMTToolForDevice {
         let model = MMTToolForDeviceModel()
         let screenSize = windowScene?.screen.fixedCoordinateSpace.bounds.size
         let type = MMTToolForDeviceDevice.type()
-        model.screenWidth = screenSize?.width
-        model.screenHeight = screenSize?.height
+        let screenWidth = screenSize?.width ?? 0.0
+        let screenHeight = screenSize?.height ?? 0.0
+        model.screenWidth = min(screenWidth, screenHeight)
+        model.screenHeight = max(screenWidth, screenHeight)
         model.interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(windowScene: windowScene)
         model.isSimulator = type == .simulator
         model.type = type

@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add the optional `windowSizeMonitor(_:didChangeHingeFrom:to:size:rotate:)` delegate
+  callback for iPhone Duo hinge transitions on iOS 27.1 and later.
+
+### Breaking changes
+
+- Add required `deviceType: MMTToolForDeviceVersion` and
+  `rotate: MMTToolForDeviceWindowInterfaceOrientation` parameters to all four
+  window resize delegate callbacks. Update existing delegate implementations.
+- Expose the interface-orientation enum on macOS, where resize callbacks report
+  `.unknown`. Rotation-specific callbacks remain iOS-only.
+- Replace both rotation callbacks with `windowSizeMonitor(_:didRotateFrom:to:size:hingeStatus:)`,
+  reporting the previous direction, new direction, and latest window size after
+  the active UIKit transition completes.
+- Include the current hinge state in rotation callbacks (`.fullyOpen` on non-Duo
+  devices and until a known hinge state is available on Duo). Hinge callbacks
+  now include the current scene orientation as `rotate`. Update existing
+  implementations of both callbacks to use the new signatures.
+
 ## 1.0.0
 
 ### Added

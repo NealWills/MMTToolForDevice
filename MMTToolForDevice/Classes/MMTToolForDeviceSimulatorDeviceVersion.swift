@@ -51,6 +51,7 @@ enum MMTToolForDeviceSimulatorDeviceVersion {
         let height = max(screenSize.width, screenSize.height)
         switch family {
         case .iPhone:
+            if modelIdentifier == "iPhone19,4" { return .simulatorIphoneDuo }
             switch (width, height) {
             case (320, 568): return .simulatorIphone4_0Inch
             case (375, 667): return .simulatorIphone4_7Inch
