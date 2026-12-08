@@ -1,5 +1,8 @@
-# Apple Device Model list
-Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model list.
+# Apple Device Model List
+
+Model identifiers for iPhone, iPad, iPod touch, Mac, Apple TV, Apple Watch,
+HomePod, and the iOS Simulator. This is a reference list, not a guarantee of
+SDK support. Apple TV, Apple Watch, and HomePod entries are reference only.
 
 ## iPhone
 
@@ -16,7 +19,7 @@ Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model l
 "iPhone7,1":                                       iPhone 6 Plus
 "iPhone8,1":                                       iPhone 6S
 "iPhone8,2":                                       iPhone 6S Plus
-"iPhone8,4":                                       iPhone SE
+"iPhone8,3", "iPhone8,4":                          iPhone SE (1st generation)
 "iPhone9,1", "iPhone9,3":                          iPhone 7
 "iPhone9,2", "iPhone9,4":                          iPhone 7 Plus
 "iPhone10,1", "iPhone10,4":                        iPhone 8
@@ -63,6 +66,9 @@ Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model l
 
 ## iPad
 
+The SDK also accepts `iPad1,2` as a legacy alias for the first-generation iPad;
+the documented retail identifier is `iPad1,1`.
+
 ```
 "iPad1,1":                                         iPad
 "iPad2,1", "iPad2,2", "iPad2,3", "iPad2,4":        iPad 2
@@ -93,19 +99,20 @@ Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model l
 "iPad11,1", "iPad11,2":                            iPad Mini 5
 "iPad14,1", "iPad14,2":                            iPad Mini 6
 "iPad16,1", "iPad16,2":                            iPad Mini (A17 Pro)
+"iPad19,1", "iPad19,2":                            iPad mini (A20 Pro; reference only)
 "iPad6,3", "iPad6,4":                              iPad Pro 9.7-inch
 "iPad7,3", "iPad7,4":                              iPad Pro 10.5-inch
 "iPad8,1", "iPad8,2", "iPad8,3", "iPad8,4":        iPad Pro 11-inch
-"iPad8,9", "iPad8,10":                             iPad Pro 11-inch 2
-"iPad13,4", "iPad13,5", "iPad13,6", "iPad13,7":    iPad Pro 11-inch 3
+"iPad8,9", "iPad8,10":                            iPad Pro 11-inch (2nd generation)
+"iPad13,4", "iPad13,5", "iPad13,6", "iPad13,7":    iPad Pro 11-inch (M1)
 "iPad14,3", "iPad14,4":                            iPad Pro 11-inch (M2)
 "iPad16,3", "iPad16,4":                            iPad Pro 11-inch (M4)
 "iPad17,1", "iPad17,2":                            iPad Pro 11-inch (M5)
 "iPad6,7", "iPad6,8":                              iPad Pro 12.9-inch
 "iPad7,1", "iPad7,2":                              iPad Pro 12.9-inch 2
 "iPad8,5", "iPad8,6", "iPad8,7", "iPad8,8":        iPad Pro 12.9-inch 3
-"iPad8,11", "iPad8,12":                            iPad Pro 12.9-inch 4
-"iPad13,8", "iPad13,9", "iPad13,10", "iPad13,11":  iPad Pro 12.9-inch 5
+"iPad8,11", "iPad8,12":                            iPad Pro 12.9-inch (4th generation)
+"iPad13,8", "iPad13,9", "iPad13,10", "iPad13,11":  iPad Pro 12.9-inch (M1)
 "iPad14,5", "iPad14,6":                            iPad Pro 12.9-inch (M2)
 "iPad16,5", "iPad16,6":                            iPad Pro 13-inch (M4)
 "iPad17,3", "iPad17,4":                            iPad Pro 13-inch (M5)
@@ -129,10 +136,11 @@ Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model l
 "AppleTV1,1":                                      Apple TV 1
 "AppleTV2,1":                                      Apple TV 2
 "AppleTV3,1", "AppleTV3,2":                        Apple TV 3
-"AppleTV5,3":                                      Apple TV 4
-"AppleTV6,2":                                      Apple TV 4K
-"AppleTV11,1":                                     Apple TV 4K 2
-"AppleTV14,1":                                     Apple TV 4K 3
+"AppleTV5,3":                                      Apple TV HD (4th generation)
+"AppleTV6,2":                                      Apple TV 4K (1st generation)
+"AppleTV11,1":                                     Apple TV 4K (2nd generation)
+"AppleTV14,1":                                     Apple TV 4K (3rd generation)
+"AppleTV18,1":                                     Apple TV 4K (4th generation)
 ```
 
 ## Apple Watch
@@ -165,13 +173,71 @@ Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model l
 ```
 "AudioAccessory1,1", "AudioAccessory1,2":          HomePod
 "AudioAccessory5,1":                               HomePod mini
+"AudioAccessory6,1":                               HomePod (2nd generation)
+"AudioAccessory11,1":                              HomePod mini (2nd generation)
 ```
 
-## Simulator
+## Mac
+
+The SDK looks up `hw.model`. See
+[the SDK's Mac mapping](MMTToolForDeviceMacDeviceIdentity.swift) for identifiers
+that resolve to a specific model and [Apple's Mac identification guide](https://support.apple.com/en-us/102767)
+for the broader list. Some older identifiers resolve only to a Mac family.
+
+## iOS Simulator
 
 ```
-"i386", "x86_64":                                  Simulator
+"i386", "x86_64", "arm64":                         Simulator architecture identifiers
 ```
+
+These identifiers indicate the simulator architecture, not the emulated
+device family. Read `MMTToolForDevice.configDevice().simulatorFamily` to
+distinguish the following cases:
+
+| `simulatorFamily` | Meaning |
+| --- | --- |
+| `.iPhone` | iPhone simulator |
+| `.iPad` | iPad simulator |
+| `.iPod` | iPod touch simulator |
+| `.unknown` | Simulator family could not be determined |
+| `nil` | Not running in the iOS Simulator |
+
+No window scene is required to read the family. The `version` field uses the
+scene's full-screen dimensions (not the window size) for the categories below.
+Without a scene or a matching size, it remains `.simulator`.
+
+### iPhone Simulator Versions
+
+| Portrait width x height (pt) | `version` |
+| --- | --- |
+| 320 x 568 | `.simulatorIphone4_0Inch` |
+| 375 x 667 | `.simulatorIphone4_7Inch` |
+| 414 x 736 | `.simulatorIphone5_5Inch` |
+| 375 x 812 | `.simulatorIphone5_8Inch` |
+| 390 x 844 / 393 x 852 / 414 x 896 | `.simulatorIphone6_1Inch` |
+| 402 x 874 | `.simulatorIphone6_3Inch` |
+| 420 x 912 | `.simulatorIphone6_5Inch` |
+| 428 x 926 / 430 x 932 | `.simulatorIphone6_7Inch` |
+| 440 x 956 | `.simulatorIphone6_9Inch` |
+
+These are representative size categories, not exact hardware models.
+
+### iPad Simulator Versions
+
+| Portrait width x height (pt) | `version` |
+| --- | --- |
+| 768 x 1024 | `.simulatorIpad9_7Inch` (known 7.9-inch iPad mini: `.simulatorIpad7_9Inch`) |
+| 744 x 1133 | `.simulatorIpad8_3Inch` |
+| 810 x 1080 | `.simulatorIpad10_2Inch` |
+| 834 x 1112 | `.simulatorIpad10_5Inch` |
+| 820 x 1180 | `.simulatorIpad10_9Inch` (known 11-inch iPad Air: `.simulatorIpad11Inch`) |
+| 834 x 1194 / 834 x 1210 | `.simulatorIpad11Inch` |
+| 1024 x 1366 | `.simulatorIpad12_9Inch` (known 13-inch iPad Air: `.simulatorIpad13Inch`) |
+| 1032 x 1376 | `.simulatorIpad13Inch` |
+
+For shared iPad dimensions, the SDK uses `SIMULATOR_MODEL_IDENTIFIER` to
+recognize the exceptions shown above. Otherwise, it uses the first version
+listed in the row.
 
 ## Data
 
@@ -179,6 +245,10 @@ Apple devices(iPhone, iPad, iPod Touch, Apple TV, Apple Watch, HomePod,) model l
 * [EveryiPhone.com](https://everymac.com/systems/apple/iphone/index-iphone-specs.html)
 * [EveryMac.com](https://everymac.com)
 * [AppleDB](https://appledb.dev)
+* [iPad mini (A20 Pro) technical specifications - Apple](https://support.apple.com/en-us/149482)
+* [iPad model identifiers](https://everymac.com/devices/by-identifier/all-ipad-model-identifiers.html)
+* [Apple TV model identifiers](https://everymac.com/devices/by-identifier/all-apple-tv-model-identifiers.html)
+* [HomePod model identifiers](https://everymac.com/devices/by-identifier/all-homepod-model-identifiers.html)
 
 ## Star History
 

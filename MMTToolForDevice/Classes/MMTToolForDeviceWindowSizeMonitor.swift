@@ -16,7 +16,20 @@ public enum MMTToolForDeviceWindowInterfaceOrientation: Equatable {
     case landscapeLeft
     case landscapeRight
 
-    fileprivate init(_ orientation: UIInterfaceOrientation) {
+    @MainActor
+    init(windowScene: UIWindowScene?) {
+        guard let windowScene = windowScene else {
+            self = .unknown
+            return
+        }
+        if #available(iOS 16.0, *) {
+            self.init(windowScene.effectiveGeometry.interfaceOrientation)
+        } else {
+            self.init(windowScene.interfaceOrientation)
+        }
+    }
+
+    private init(_ orientation: UIInterfaceOrientation) {
         switch orientation {
         case .unknown: self = .unknown
         case .portrait: self = .portrait
@@ -121,7 +134,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         let center = NotificationCenter.default
         #if os(iOS)
         currentSize = window.bounds.size
-        interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(Self.systemInterfaceOrientation(for: window))
+        interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene)
         let view = MMTToolForDeviceWindowSizeObservationView(frame: window.bounds)
         view.monitor = self
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -201,21 +214,12 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
     }
 
     #if os(iOS)
-    private static func systemInterfaceOrientation(for window: UIWindow) -> UIInterfaceOrientation {
-        guard let scene = window.windowScene else { return .unknown }
-        if #available(iOS 16.0, *) {
-            return scene.effectiveGeometry.interfaceOrientation
-        }
-        return scene.interfaceOrientation
-    }
-
     fileprivate func sampleInterfaceOrientation() {
         guard let window = observedWindow() else { return }
-        updateInterfaceOrientation(Self.systemInterfaceOrientation(for: window))
+        updateInterfaceOrientation(MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene))
     }
 
-    func updateInterfaceOrientation(_ systemOrientation: UIInterfaceOrientation) {
-        let orientation = MMTToolForDeviceWindowInterfaceOrientation(systemOrientation)
+    func updateInterfaceOrientation(_ orientation: MMTToolForDeviceWindowInterfaceOrientation) {
         guard observedWindow() != nil, orientation != .unknown, orientation != interfaceOrientation else { return }
         let previous = interfaceOrientation
         interfaceOrientation = orientation

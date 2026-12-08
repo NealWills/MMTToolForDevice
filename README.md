@@ -89,7 +89,10 @@ Call `MMTToolForDevice.configDevice(windowScene: windowScene)` on the main
 actor to get the device type, model, simulator status, and full-display width
 and height in points. The dimensions use the screen's fixed coordinate space,
 so they do not represent the window size or change with interface rotation.
-Omit the scene to read device information without screen dimensions.
+The returned model's `interfaceOrientation` is a snapshot of the scene's
+current direction as `MMTToolForDeviceWindowInterfaceOrientation`. It is
+`.unknown` if the orientation is unavailable. Omit the scene to read device
+information without screen dimensions or a known orientation.
 
 ### Window size monitoring (iOS / macOS)
 
@@ -133,7 +136,8 @@ method. It reports changes to the monitored window scene's **interface**
 orientation, not physical device orientation. A 180-degree rotation is reported
 even when the window size stays the same; resizing alone or turning a device
 whose interface remains locked does not trigger it. Registration emits no initial
-rotation event, and `.unknown` orientations are ignored.
+rotation event; read `configDevice(windowScene:).interfaceOrientation` for the
+initial direction. `.unknown` orientations are ignored by the monitor.
 
 Register after the window is connected to its scene. iOS 16+ observes the scene's
 geometry changes; iOS 13-15 samples its interface orientation at 10 Hz while
@@ -172,10 +176,10 @@ dimensions. These never overwrite device/screen information.
 
 UIKit observation uses a transparent, noninteractive autoresizing subview;
 AppKit uses window notifications. Neither replaces your window/scene delegate.
-The Example shows full-screen dimensions and two independent delegates' window
-dimensions/event counts, plus the first delegate's last reported interface
-orientation and rotation count. Its buttons remove/re-add the second delegate or
-release/recreate it without explicit removal, demonstrating weak registration.
+The Example dashboard shows the detected device and fixed display size,
+alongside the live window size and interface orientation. The Listener
+Debugger shows both delegates' event counts and lets you remove/re-add or
+release/recreate the secondary observer to demonstrate weak registration.
 
 To test interface rotation with Appium, build/install the Example on an iPhone
 simulator, disable rotation lock, and start in portrait. With a local Appium
@@ -217,6 +221,11 @@ iPhone/iPad family, falling back to the device idiom when unavailable; this also
 supports iPhone-only apps running on iPad simulators. Without a scene, or when the
 dimensions are not recognized, the version remains `.simulator`. The type
 remains `.simulator` and `isSimulator` remains `true`.
+
+Read `model.simulatorFamily` to distinguish `.iPhone`, `.iPad`, `.iPod`, and
+`.unknown` without inspecting the version. This works without a window scene
+and even when the screen dimensions are unrecognized. The value is `nil` on
+physical devices and macOS.
 Real-device and macOS identification are unchanged, and the legacy
 `MMTToolForDeviceDevice.version()` continues to return `.simulator` on simulators.
 

@@ -3,6 +3,13 @@ import UIKit
 @testable import MMTToolForDevice
 
 class MMTToolForDeviceTests: XCTestCase {
+    private let expectedInterfaceOrientations: [UIInterfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation] = [
+        .portrait: .portrait,
+        .portraitUpsideDown: .portraitUpsideDown,
+        .landscapeLeft: .landscapeLeft,
+        .landscapeRight: .landscapeRight
+    ]
+
     
     override func setUp() {
         super.setUp()
@@ -25,9 +32,53 @@ class MMTToolForDeviceTests: XCTestCase {
 
         XCTAssertNil(model.screenWidth)
         XCTAssertNil(model.screenHeight)
+        XCTAssertEqual(model.interfaceOrientation, .unknown)
         XCTAssertEqual(model.type, MMTToolForDeviceDevice.type())
         XCTAssertEqual(model.version, MMTToolForDeviceDevice.version())
         XCTAssertEqual(model.isSimulator, MMTToolForDeviceDevice.isSimulator())
+        #if targetEnvironment(simulator)
+        let identifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+        if identifier?.hasPrefix("iPad") == true {
+            XCTAssertEqual(model.simulatorFamily, .iPad)
+        } else if identifier?.hasPrefix("iPhone") == true {
+            XCTAssertEqual(model.simulatorFamily, .iPhone)
+        } else {
+            XCTAssertNotNil(model.simulatorFamily)
+        }
+        #else
+        XCTAssertNil(model.simulatorFamily)
+        #endif
+    }
+
+    @MainActor
+    func testDeviceConfigurationCapturesCurrentInterfaceOrientation() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let orientation: UIInterfaceOrientation
+        if #available(iOS 16.0, *) {
+            orientation = scene.effectiveGeometry.interfaceOrientation
+        } else {
+            orientation = scene.interfaceOrientation
+        }
+
+        let expected = try XCTUnwrap(expectedInterfaceOrientations[orientation])
+        XCTAssertEqual(MMTToolForDevice.configDevice(windowScene: scene).interfaceOrientation, expected)
+    }
+
+    func testSimulatorFamilyPrefersModelIdentifierAndFallsBackToIdiom() {
+        let cases: [(UIUserInterfaceIdiom, String?, MMTToolForDeviceSimulatorFamily)] = [
+            (.phone, "iPad15,7", .iPad),
+            (.pad, "iPhone18,3", .iPhone),
+            (.phone, "iPod9,1", .iPod),
+            (.pad, nil, .iPad),
+            (.phone, "Unrecognized", .iPhone),
+            (.unspecified, nil, .unknown)
+        ]
+        for (idiom, identifier, expected) in cases {
+            XCTAssertEqual(
+                MMTToolForDeviceSimulatorDeviceVersion.resolveFamily(idiom: idiom, modelIdentifier: identifier),
+                expected
+            )
+        }
     }
 
     func testSimulatorScreenSizesInBothOrientations() {
@@ -419,19 +470,13 @@ class MMTToolForDeviceTests: XCTestCase {
         let original = scene.effectiveGeometry.interfaceOrientation
         XCTAssertNotEqual(original, .unknown)
         let target: UIInterfaceOrientation = original == .portrait ? .landscapeLeft : .portrait
-        let expected: [UIInterfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation] = [
-            .portrait: .portrait,
-            .portraitUpsideDown: .portraitUpsideDown,
-            .landscapeLeft: .landscapeLeft,
-            .landscapeRight: .landscapeRight
-        ]
         let delegate = MMTToolForDeviceWindowResizeRecorder()
         let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [delegate])
         defer { monitor.stop() }
         XCTAssertTrue(delegate.orientations.isEmpty)
 
         for orientation in [target, original] {
-            let expectedOrientation = try XCTUnwrap(expected[orientation])
+            let expectedOrientation = try XCTUnwrap(expectedInterfaceOrientations[orientation])
             let rotated = expectation(description: "Scene rotates to \(orientation.rawValue)")
             delegate.onRotate = { rotated.fulfill() }
             let mask = UIInterfaceOrientationMask(rawValue: 1 << orientation.rawValue)

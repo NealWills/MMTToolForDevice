@@ -3,12 +3,30 @@ import UIKit
 
 enum MMTToolForDeviceSimulatorDeviceVersion {
     @MainActor
-    static func current(screenSize: CGSize?) -> MMTToolForDeviceVersion {
-        resolve(
-            screenSize: screenSize,
+    static func current(screenSize: CGSize?) -> (family: MMTToolForDeviceSimulatorFamily, version: MMTToolForDeviceVersion) {
+        let modelIdentifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+        let family = resolveFamily(
             idiom: UIDevice.current.userInterfaceIdiom,
-            modelIdentifier: ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+            modelIdentifier: modelIdentifier
         )
+        return (family, resolve(screenSize: screenSize, family: family, modelIdentifier: modelIdentifier))
+    }
+
+    static func resolveFamily(
+        idiom: UIUserInterfaceIdiom,
+        modelIdentifier: String?
+    ) -> MMTToolForDeviceSimulatorFamily {
+        // An iPhone-only app can report .phone while running on an iPad simulator.
+        if let modelIdentifier = modelIdentifier {
+            if modelIdentifier.hasPrefix("iPad") { return .iPad }
+            if modelIdentifier.hasPrefix("iPhone") { return .iPhone }
+            if modelIdentifier.hasPrefix("iPod") { return .iPod }
+        }
+        switch idiom {
+        case .phone: return .iPhone
+        case .pad: return .iPad
+        default: return .unknown
+        }
     }
 
     static func resolve(
@@ -16,23 +34,23 @@ enum MMTToolForDeviceSimulatorDeviceVersion {
         idiom: UIUserInterfaceIdiom,
         modelIdentifier: String? = nil
     ) -> MMTToolForDeviceVersion {
+        resolve(
+            screenSize: screenSize,
+            family: resolveFamily(idiom: idiom, modelIdentifier: modelIdentifier),
+            modelIdentifier: modelIdentifier
+        )
+    }
+
+    private static func resolve(
+        screenSize: CGSize?,
+        family: MMTToolForDeviceSimulatorFamily,
+        modelIdentifier: String?
+    ) -> MMTToolForDeviceVersion {
         guard let screenSize = screenSize else { return .simulator }
         let width = min(screenSize.width, screenSize.height)
         let height = max(screenSize.width, screenSize.height)
-        var deviceIdiom = idiom
-        // An iPhone-only app can report .phone while running on an iPad simulator.
-        if let modelIdentifier = modelIdentifier {
-            if modelIdentifier.hasPrefix("iPad") {
-                deviceIdiom = .pad
-            } else if modelIdentifier.hasPrefix("iPhone") {
-                deviceIdiom = .phone
-            } else if modelIdentifier.hasPrefix("iPod") {
-                return .simulator
-            }
-        }
-
-        switch deviceIdiom {
-        case .phone:
+        switch family {
+        case .iPhone:
             switch (width, height) {
             case (320, 568): return .simulatorIphone4_0Inch
             case (375, 667): return .simulatorIphone4_7Inch
@@ -45,7 +63,7 @@ enum MMTToolForDeviceSimulatorDeviceVersion {
             case (440, 956): return .simulatorIphone6_9Inch
             default: return .simulator
             }
-        case .pad:
+        case .iPad:
             switch (width, height) {
             case (768, 1024):
                 // Older iPad mini models share point dimensions with 9.7-inch iPads.
@@ -75,7 +93,7 @@ enum MMTToolForDeviceSimulatorDeviceVersion {
             case (1032, 1376): return .simulatorIpad13Inch
             default: return .simulator
             }
-        default:
+        case .iPod, .unknown:
             return .simulator
         }
     }

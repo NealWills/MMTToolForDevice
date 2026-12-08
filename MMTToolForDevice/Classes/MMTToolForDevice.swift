@@ -6,6 +6,14 @@ import UIKit
 import AppKit
 #endif
 
+/// The device family emulated by the iOS Simulator.
+public enum MMTToolForDeviceSimulatorFamily: String {
+    case iPhone
+    case iPad
+    case iPod
+    case unknown
+}
+
 /// Device information collected by `MMTToolForDevice`.
 public class MMTToolForDeviceModel {
 
@@ -15,8 +23,16 @@ public class MMTToolForDeviceModel {
     /// Full-screen height in points, when a screen or window scene is provided.
     public internal(set) var screenHeight: CGFloat?
 
+    #if os(iOS)
+    /// The scene's interface orientation at configuration time, or `.unknown` if unavailable.
+    public internal(set) var interfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation = .unknown
+    #endif
+
     /// Whether the current device is running in the iOS Simulator.
     public internal(set) var isSimulator: Bool?
+
+    /// The simulated device family, or `nil` outside the iOS Simulator.
+    public internal(set) var simulatorFamily: MMTToolForDeviceSimulatorFamily?
 
     /// The device family, such as iPhone, iPad, or MacBook Pro.
     public internal(set) var type: MMTToolForDeviceType?
@@ -35,7 +51,7 @@ class MMTToolForDeviceTool: NSObject {
 public class MMTToolForDevice {
     #if os(iOS)
 
-    /// Reads device details and, optionally, the screen attached to a scene.
+    /// Reads device details and, if a scene is provided, its screen size and interface orientation.
     @MainActor
     @discardableResult
     public class func configDevice(windowScene: UIWindowScene? = nil) -> MMTToolForDeviceModel {
@@ -44,11 +60,16 @@ public class MMTToolForDevice {
         let type = MMTToolForDeviceDevice.type()
         model.screenWidth = screenSize?.width
         model.screenHeight = screenSize?.height
+        model.interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(windowScene: windowScene)
         model.isSimulator = type == .simulator
         model.type = type
-        model.version = type == .simulator
-            ? MMTToolForDeviceSimulatorDeviceVersion.current(screenSize: screenSize)
-            : MMTToolForDeviceDevice.version()
+        if type == .simulator {
+            let simulator = MMTToolForDeviceSimulatorDeviceVersion.current(screenSize: screenSize)
+            model.simulatorFamily = simulator.family
+            model.version = simulator.version
+        } else {
+            model.version = MMTToolForDeviceDevice.version()
+        }
         MMTToolForDeviceTool.share.deviceModel = model
         return model
     }
