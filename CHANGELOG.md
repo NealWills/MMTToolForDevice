@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0
+
+### Added
+
+- Add the optional `windowSizeMonitor(_:didRotateFrom:to:)` delegate callback
+  with both the previous and new interface orientations.
+- Add `MMTToolForDevice.currentInterfaceOrientation(window:)` to query a
+  window scene's current direction without registering a delegate or emitting
+  callbacks.
+
+### Compatibility
+
+- Keep the existing `didRotateTo` callback and its behavior unchanged.
+- Continue supporting iOS 13+ and macOS 13.1+ through Swift Package Manager.
+  Interface orientation APIs remain iOS-only.
+
 ## 0.9.8
 
 ### Breaking changes
