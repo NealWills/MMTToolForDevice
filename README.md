@@ -359,7 +359,9 @@ No external testing dependency is required. Tests touching windows and the
 process-wide delegate registry run serially on the main actor.
 
 The [SDK Tests workflow](.github/workflows/tests.yml) runs the SwiftPM tests on
-macOS and the Example tests on a single iPad simulator. It runs on pushes to
+macOS and the Example tests on a single iPad simulator. The iOS job installs
+the runtime for the runner's Xcode if it is missing, then reuses or creates an
+iPad (A16) and runs the tests by simulator UDID. The workflow runs on pushes to
 `master`, on pull requests targeting `master`, and on manual dispatch.
 
 ### macOS

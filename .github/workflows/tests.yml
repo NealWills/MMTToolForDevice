@@ -33,12 +33,59 @@ jobs:
       - name: Install locked Example dependencies
         working-directory: Example
         run: pod install --deployment --no-repo-update
+      - name: Prepare iPad simulator
+        id: simulator
+        shell: bash
+        run: |
+          xcodebuild -version
+          sdk_version="$(xcodebuild -version -sdk iphonesimulator SDKVersion)"
+          device_type=com.apple.CoreSimulator.SimDeviceType.iPad-A16
+
+          find_runtime() {
+            xcrun simctl list -j runtimes available |
+              jq -r --arg version "$sdk_version" --arg device_type "$device_type" '
+                first(
+                  .runtimes[] |
+                  select(
+                    (.identifier | startswith("com.apple.CoreSimulator.SimRuntime.iOS-")) and
+                    .version == $version and
+                    any(.supportedDeviceTypes[]?; .identifier == $device_type)
+                  ) | .identifier
+                ) // empty
+              '
+          }
+
+          runtime="$(find_runtime)"
+          if [[ -z "$runtime" ]]; then
+            xcodebuild -downloadPlatform iOS -buildVersion "$sdk_version"
+            runtime="$(find_runtime)"
+          fi
+          if [[ -z "$runtime" ]]; then
+            echo "::error::No available iOS $sdk_version simulator runtime supports iPad (A16)."
+            xcrun simctl list runtimes
+            exit 1
+          fi
+
+          udid="$(xcrun simctl list -j devices available |
+            jq -r --arg runtime "$runtime" --arg device_type "$device_type" '
+              [.devices[$runtime][]? | select(.deviceTypeIdentifier == $device_type)]
+              | sort_by(.state != "Booted") | .[0].udid // empty
+            ')"
+          if [[ -z "$udid" ]]; then
+            udid="$(xcrun simctl create 'MMTToolForDevice CI iPad' "$device_type" "$runtime")"
+          fi
+
+          echo "Using iPad simulator $udid ($runtime)"
+          xcrun simctl bootstatus "$udid" -b
+          printf 'udid=%s\n' "$udid" >> "$GITHUB_OUTPUT"
       - name: Run Swift Testing suite
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
         run: |
           xcodebuild test \
             -workspace Example/MMTToolForDevice.xcworkspace \
             -scheme MMTToolForDevice-Example \
-            -destination 'platform=iOS Simulator,name=iPad (A16),OS=latest' \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
             -maximum-concurrent-test-simulator-destinations 1 \
             IPHONEOS_DEPLOYMENT_TARGET=17.0
