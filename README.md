@@ -261,17 +261,17 @@ Real-device and macOS identification are unchanged, and the legacy
 
 #### iPhone
 
-| Portrait width x height (pt) | Version |
-| --- | --- |
-| 320 x 568 | `.simulatorIphone4_0Inch` |
-| 375 x 667 | `.simulatorIphone4_7Inch` |
-| 414 x 736 | `.simulatorIphone5_5Inch` |
-| 375 x 812 | `.simulatorIphone5_8Inch` |
+| Portrait width x height (pt)      | Version                     |
+| --------------------------------- | --------------------------- |
+| 320 x 568                         | `.simulatorIphone4_0Inch` |
+| 375 x 667                         | `.simulatorIphone4_7Inch` |
+| 414 x 736                         | `.simulatorIphone5_5Inch` |
+| 375 x 812                         | `.simulatorIphone5_8Inch` |
 | 390 x 844 / 393 x 852 / 414 x 896 | `.simulatorIphone6_1Inch` |
-| 402 x 874 | `.simulatorIphone6_3Inch` |
-| 420 x 912 | `.simulatorIphone6_5Inch` |
-| 428 x 926 / 430 x 932 | `.simulatorIphone6_7Inch` |
-| 440 x 956 | `.simulatorIphone6_9Inch` |
+| 402 x 874                         | `.simulatorIphone6_3Inch` |
+| 420 x 912                         | `.simulatorIphone6_5Inch` |
+| 428 x 926 / 430 x 932             | `.simulatorIphone6_7Inch` |
+| 440 x 956                         | `.simulatorIphone6_9Inch` |
 
 The table uses representative sizes, not exact model identification: 375 x 812
 uses 5.8 inches for both 5.4- and 5.8-inch models, and 414 x 896 uses 6.1 inches
@@ -279,16 +279,16 @@ for both 6.1- and 6.5-inch models.
 
 #### iPad
 
-| Portrait width x height (pt) | Version |
-| --- | --- |
-| 768 x 1024 | `.simulatorIpad9_7Inch` (7.9-inch mini: `.simulatorIpad7_9Inch`) |
-| 744 x 1133 | `.simulatorIpad8_3Inch` |
-| 810 x 1080 | `.simulatorIpad10_2Inch` |
-| 834 x 1112 | `.simulatorIpad10_5Inch` |
-| 820 x 1180 | `.simulatorIpad10_9Inch` (11-inch Air: `.simulatorIpad11Inch`) |
-| 834 x 1194 / 834 x 1210 | `.simulatorIpad11Inch` |
-| 1024 x 1366 | `.simulatorIpad12_9Inch` (13-inch Air: `.simulatorIpad13Inch`) |
-| 1032 x 1376 | `.simulatorIpad13Inch` |
+| Portrait width x height (pt) | Version                                                              |
+| ---------------------------- | -------------------------------------------------------------------- |
+| 768 x 1024                   | `.simulatorIpad9_7Inch` (7.9-inch mini: `.simulatorIpad7_9Inch`) |
+| 744 x 1133                   | `.simulatorIpad8_3Inch`                                            |
+| 810 x 1080                   | `.simulatorIpad10_2Inch`                                           |
+| 834 x 1112                   | `.simulatorIpad10_5Inch`                                           |
+| 820 x 1180                   | `.simulatorIpad10_9Inch` (11-inch Air: `.simulatorIpad11Inch`)   |
+| 834 x 1194 / 834 x 1210      | `.simulatorIpad11Inch`                                             |
+| 1024 x 1366                  | `.simulatorIpad12_9Inch` (13-inch Air: `.simulatorIpad13Inch`)   |
+| 1032 x 1376                  | `.simulatorIpad13Inch`                                             |
 
 For shared iPad dimensions, `SIMULATOR_MODEL_IDENTIFIER` distinguishes known
 mini and Air models. Missing or unrecognized identifiers use the representative
@@ -307,7 +307,7 @@ screen is supplied, plus the Mac family (`type`) and model (`version`) based on
 [MMTToolForDeviceMacDeviceIdentity.swift](MMTToolForDevice/Classes/MMTToolForDeviceMacDeviceIdentity.swift).
 Unmapped models return `.unknown` for `version`; some older
 identifiers still provide a known family. See
-[Apple's model identifier reference](https://support.apple.com/en-us/102767).
+[Apple&#39;s model identifier reference](https://support.apple.com/en-us/102767).
 The CocoaPods spec still declares iOS only.
 
 ### Convenience helpers

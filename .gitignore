@@ -1,6 +1,9 @@
 # macOS
 .DS_Store
 
+# SwiftPM
+.build/
+
 # Xcode
 build/
 *.pbxuser

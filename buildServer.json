@@ -1,0 +1,19 @@
+{
+  "name": "sweetpad",
+  "version": "0.2.21",
+  "bspVersion": "2.2.0",
+  "languages": [
+    "swift",
+    "objective-c",
+    "objective-cpp",
+    "c",
+    "cpp"
+  ],
+  "argv": [
+    "/opt/homebrew/bin/sweetpad",
+    "bsp",
+    "serve",
+    "--config",
+    "/Users/aoi/.local/state/sweetpad/projects/a2f8a97e2fee/bsp.json"
+  ]
+}
