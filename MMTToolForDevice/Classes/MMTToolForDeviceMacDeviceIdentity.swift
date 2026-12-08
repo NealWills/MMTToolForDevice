@@ -26,7 +26,7 @@ enum MMTToolForDeviceMacDeviceIdentity {
     }
 
     // Model identifiers: https://support.apple.com/en-us/102767
-    private static func resolve(_ identifier: String?) -> (type: MMTToolForDeviceType, version: MMTToolForDeviceVersion) {
+    static func resolve(_ identifier: String?) -> (type: MMTToolForDeviceType, version: MMTToolForDeviceVersion) {
         guard let identifier = identifier else { return (.unknown, .unknown) }
 
         switch identifier {

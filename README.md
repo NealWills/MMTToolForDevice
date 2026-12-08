@@ -352,6 +352,72 @@ To run the example project, clone the repository and run `pod install` from the
 the `MMTToolForDevice-Example` scheme. The sample passes its window scene to
 `configDevice(windowScene:)` and displays the returned device information.
 
+## Testing
+
+The shared [Swift Testing suite](Example/Tests/MMTToolForDeviceTests.swift) uses
+`@Test`, `#expect`, `#require`, and parameterized cases. Running tests requires
+Xcode 16+ / Swift 6; the SDK's minimum deployment targets are unchanged.
+No external testing dependency is required. Tests touching windows and the
+process-wide delegate registry run serially on the main actor.
+
+The [SDK Tests workflow](.github/workflows/tests.yml) runs the SwiftPM tests on
+macOS and the Example tests on a single iPad simulator. It runs on pushes to
+`master`, on pull requests targeting `master`, and on manual dispatch.
+
+### macOS
+
+Run from the repository root in a logged-in desktop session (the window and
+screen tests use AppKit):
+
+```sh
+swift test
+```
+
+### iOS
+
+Run the `MMTToolForDevice-Example` scheme's tests in Xcode, or use an **already
+booted** iOS simulator with an iOS 17+ runtime supported by your Xcode:
+
+```sh
+SIMULATOR_UDID=<existing-simulator-UDID>
+xcodebuild test \
+  -workspace Example/MMTToolForDevice.xcworkspace \
+  -scheme MMTToolForDevice-Example \
+  -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+  -parallel-testing-enabled NO \
+  -maximum-concurrent-test-simulator-destinations 1 \
+  IPHONEOS_DEPLOYMENT_TARGET=17.0
+```
+
+The deployment override is for the local test build, not the published SDK.
+The Example provides a real window-scene host for configuration and live-query
+tests. SwiftPM also includes the suite; host-scene integration tests are excluded
+from that entry point, because a package test runner does not provide the Example's
+scene.
+
+Covered behavior includes:
+
+- Representative iPhone/iPad/iPod and Mac model mappings, aliases, and family
+  fallbacks; screen-size/model/scale decisions and Dynamic Island classification.
+- All simulator size categories, both orientations, shared iPad dimensions,
+  identifier/idiom precedence, and unknown or missing input.
+- Window resize begin/update/end/cancel, debounce, duplicate samples, independent
+  windows, suspension/resumption, weak delegates, registration, and teardown.
+- Rotation baseline, old/new callbacks, ordering, duplicate/unknown suppression,
+  removal during callbacks, and querying direction without side effects.
+- Scene configuration, fixed display dimensions, and macOS window-close handling.
+
+The real scene-rotation integration test is explicitly **opt-in**: enable
+`MMT_TEST_SCENE_ROTATION=1` in the scheme's test environment only when the app is
+foreground and full-screen and the OS permits geometry requests. It is reported
+as skipped by default, not counted as a passing rotation test. Floating iPad
+windows can reject these requests. The deterministic rotation unit tests always
+run; the Appium checks documented above remain available for end-to-end testing.
+
+These are behavior tests, not a claim of 100% coverage or verification of every
+hardware identifier. They do not replace validation on physical devices or
+older supported OS versions.
+
 ## Author
 
 NealWills, nealwills93@gmail.com

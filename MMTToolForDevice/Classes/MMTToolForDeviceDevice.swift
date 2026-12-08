@@ -32,7 +32,7 @@ open class MMTToolForDeviceDevice {
         return versionCode
     }
 
-    static fileprivate func getVersion(code: String) -> MMTToolForDeviceVersion {
+    static func getVersion(code: String) -> MMTToolForDeviceVersion {
         switch code {
             /*** iPhone ***/
             case "iPhone1,1":                                return .iPhone2G
@@ -158,16 +158,14 @@ open class MMTToolForDeviceDevice {
         }
     }
 
-    static fileprivate func getType(code: String) -> MMTToolForDeviceType {
-        let versionCode = getVersionCode()
-
-        if versionCode.contains("iPhone") {
+    static func getType(code: String) -> MMTToolForDeviceType {
+        if code.contains("iPhone") {
             return .iPhone
-        } else if versionCode.contains("iPad") {
+        } else if code.contains("iPad") {
             return .iPad
-        } else if versionCode.contains("iPod") {
+        } else if code.contains("iPod") {
             return .iPod
-        } else if versionCode == "i386" || versionCode == "x86_64" || versionCode == "arm64" {
+        } else if code == "i386" || code == "x86_64" || code == "arm64" {
             return .simulator
         } else {
             return .unknown
@@ -183,15 +181,19 @@ open class MMTToolForDeviceDevice {
     }
 
     static public func size() -> MMTToolForDeviceSize {
+        return size(version: version(), screenSize: UIScreen.main.bounds.size, scale: UIScreen.main.scale)
+    }
+
+    static func size(version: MMTToolForDeviceVersion, screenSize: CGSize, scale: CGFloat) -> MMTToolForDeviceSize {
         // The iPhone Duo is a foldable with a 5.4-inch outer and a 7.6-inch inner
         // display, so its logical size is decided by the model rather than by
         // UIScreen.main.bounds. Handle it before the height-based lookup below.
-        if version() == .iPhoneDuo {
+        if version == .iPhoneDuo {
             return .screen7_6Inch
         }
 
-        let w: Double = Double(UIScreen.main.bounds.width)
-        let h: Double = Double(UIScreen.main.bounds.height)
+        let w: Double = Double(screenSize.width)
+        let h: Double = Double(screenSize.height)
         let screenHeight: Double = max(w, h)
 
         switch screenHeight {
@@ -200,11 +202,11 @@ open class MMTToolForDeviceDevice {
             case 568:
                 return .screen4Inch
             case 667:
-                return UIScreen.main.scale == 3.0 ? .screen5_5Inch : .screen4_7Inch
+                return scale == 3.0 ? .screen5_5Inch : .screen4_7Inch
             case 736:
                 return .screen5_5Inch
             case 812:
-                switch version() {
+                switch version {
                 case .iPhone12Mini:
                     return .screen5_4Inch
                 default:
@@ -217,7 +219,7 @@ open class MMTToolForDeviceDevice {
             case 874:
                 return .screen6_3Inch
             case 896:
-                switch version() {
+                switch version {
                 case .iPhoneXS_Max, .iPhone11Pro_Max:
                     return .screen6_5Inch
                 default:
@@ -230,7 +232,7 @@ open class MMTToolForDeviceDevice {
             case 956:
                 return .screen6_9Inch
             case 1024:
-                switch version() {
+                switch version {
                 case .iPadMini, .iPadMini2, .iPadMini3, .iPadMini4, .iPadMini5:
                     return .screen7_9Inch
                 case .iPadPro10_5Inch:
@@ -301,7 +303,11 @@ open class MMTToolForDeviceDevice {
 // MARK: - Dynamic island
 extension MMTToolForDeviceDevice {
     static public var hasDynamicIsland: Bool {
-        switch version() {
+        return hasDynamicIsland(version: version())
+    }
+
+    static func hasDynamicIsland(version: MMTToolForDeviceVersion) -> Bool {
+        switch version {
         case .iPhone14Pro,
                 .iPhone14Pro_Max,
                 .iPhone15,

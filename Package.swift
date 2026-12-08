@@ -16,7 +16,14 @@ let package = Package(
     targets: [
         .target(
             name: "MMTToolForDevice",
-            path: "MMTToolForDevice/Classes"
+            path: "MMTToolForDevice/Classes",
+            exclude: ["MMTToolForDeviceList.md"]
+        ),
+        .testTarget(
+            name: "MMTToolForDeviceTests",
+            dependencies: ["MMTToolForDevice"],
+            path: "Example/Tests",
+            exclude: ["MMTToolForDeviceWindowMonitorAppium.mjs", "Info.plist"]
         )
     ]
 )
