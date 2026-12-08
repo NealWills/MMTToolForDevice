@@ -2,16 +2,14 @@ name: SDK Tests
 
 'on':
   push:
-    branches: [master]
-  pull_request:
-    branches: [master]
-  workflow_dispatch:
+    tags: ['**']
 
 permissions:
   contents: read
 
 jobs:
   macos:
+    if: github.event.created
     name: macOS (SwiftPM)
     runs-on: macos-26
     timeout-minutes: 15
@@ -23,6 +21,7 @@ jobs:
         run: swift test
 
   ios:
+    if: github.event.created
     name: iOS (iPad Simulator)
     runs-on: macos-26
     timeout-minutes: 25

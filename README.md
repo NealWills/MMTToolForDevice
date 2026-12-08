@@ -2,7 +2,7 @@
 
 # MMTToolForDevice
 
-[![SDK Tests](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml/badge.svg?branch=master&event=push)](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml)
+[![SDK Tests](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml)
 [![Swift](https://img.shields.io/badge/Swift-5.0-orange.svg?style=flat)](https://swift.org)
 
 A lightweight, dependency-free Swift library for identifying the iOS device your
@@ -361,8 +361,11 @@ process-wide delegate registry run serially on the main actor.
 The [SDK Tests workflow](.github/workflows/tests.yml) runs the SwiftPM tests on
 macOS and the Example tests on a single iPad simulator. The iOS job installs
 the runtime for the runner's Xcode if it is missing, then reuses or creates an
-iPad (A16) and runs the tests by simulator UDID. The workflow runs on pushes to
-`master`, on pull requests targeting `master`, and on manual dispatch.
+iPad (A16) and runs the tests by simulator UDID. CI runs the tests only when a
+new tag is pushed to GitHub and the tagged commit contains this workflow.
+Creating a tag locally or pushing a branch does not run CI. Check the
+[Actions runs](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml)
+for a specific tag's result.
 
 ### macOS
 
