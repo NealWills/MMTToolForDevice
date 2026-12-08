@@ -1,5 +1,5 @@
 //
-//  AppDelegate.swift
+//  MMTToolForDeviceAppDelegate.swift
 //  MMTToolForDevice
 //
 //  Created by Donghn on 03/14/2025.
@@ -10,7 +10,7 @@ import UIKit
 import MMTToolForDevice
 
 @UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class MMTToolForDeviceAppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
@@ -42,13 +42,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate, WindowSizeMonitorDelegate {
+class MMTToolForDeviceSceneDelegate: UIResponder, UIWindowSceneDelegate, MMTToolForDeviceWindowSizeMonitorDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene,
               let window = window,
-              let controller = window.rootViewController as? ViewController else {
+              let controller = window.rootViewController as? MMTToolForDeviceViewController else {
             NSLog("MMTToolForDevice_Example: Could not find the Main storyboard's view controller.")
             return
         }
@@ -69,23 +69,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WindowSizeMonitorDelega
         MMTToolForDevice.addDelegate(self, window: window)
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {
         displayWindowSize(size, phase: "Began")
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {
         displayWindowSize(size, phase: "Resizing")
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {
         displayWindowSize(size, phase: "Ended")
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {
         displayWindowSize(size, phase: "Cancelled")
     }
 
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation) {
+        (window?.rootViewController as? MMTToolForDeviceViewController)?.displayInterfaceRotation(orientation)
+    }
+
     private func displayWindowSize(_ size: CGSize, phase: String) {
-        (window?.rootViewController as? ViewController)?.displayWindowSize(size, phase: phase)
+        (window?.rootViewController as? MMTToolForDeviceViewController)?.displayWindowSize(size, phase: phase)
     }
 }

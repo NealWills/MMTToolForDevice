@@ -1,5 +1,5 @@
 //
-//  Device.swift
+//  MMTToolForDeviceDevice.swift
 //  Device
 //
 //  Created by Lucas Ortis on 30/10/2015.
@@ -11,7 +11,7 @@
 #if os(iOS)
 import UIKit
 
-open class Device {
+open class MMTToolForDeviceDevice {
     static fileprivate func getVersionCode() -> String {
         var systemInfo = utsname()
         uname(&systemInfo)
@@ -21,7 +21,7 @@ open class Device {
         return versionCode
     }
 
-    static fileprivate func getVersion(code: String) -> Version {
+    static fileprivate func getVersion(code: String) -> MMTToolForDeviceVersion {
         switch code {
             /*** iPhone ***/
             case "iPhone1,1":                                return .iPhone2G
@@ -147,7 +147,7 @@ open class Device {
         }
     }
 
-    static fileprivate func getType(code: String) -> Type {
+    static fileprivate func getType(code: String) -> MMTToolForDeviceType {
         let versionCode = getVersionCode()
 
         if versionCode.contains("iPhone") {
@@ -164,14 +164,14 @@ open class Device {
     }
 
     static public func getDeviceCode() -> String {
-        return Device.getVersionCode()
+        return MMTToolForDeviceDevice.getVersionCode()
     }
 
-    static public func version() -> Version {
+    static public func version() -> MMTToolForDeviceVersion {
         return getVersion(code: getVersionCode())
     }
 
-    static public func size() -> Size {
+    static public func size() -> MMTToolForDeviceSize {
         // The iPhone Duo is a foldable with a 5.4-inch outer and a 7.6-inch inner
         // display, so its logical size is decided by the model rather than by
         // UIScreen.main.bounds. Handle it before the height-based lookup below.
@@ -246,22 +246,22 @@ open class Device {
         }
     }
 
-    static public func type() -> Type {
+    static public func type() -> MMTToolForDeviceType {
         return getType(code: getVersionCode())
     }
 
     @available(*, deprecated, message: "use == operator instead")
-    static public func isEqualToScreenSize(_ size: Size) -> Bool {
+    static public func isEqualToScreenSize(_ size: MMTToolForDeviceSize) -> Bool {
         return size == self.size() ? true : false;
     }
 
     @available(*, deprecated, message: "use > operator instead")
-    static public func isLargerThanScreenSize(_ size: Size) -> Bool {
+    static public func isLargerThanScreenSize(_ size: MMTToolForDeviceSize) -> Bool {
         return size.rawValue < self.size().rawValue ? true : false;
     }
 
     @available(*, deprecated, message: "use < operator instead")
-    static public func isSmallerThanScreenSize(_ size: Size) -> Bool {
+    static public func isSmallerThanScreenSize(_ size: MMTToolForDeviceSize) -> Bool {
         return size.rawValue > self.size().rawValue ? true : false;
     }
 
@@ -288,7 +288,7 @@ open class Device {
 }
 
 // MARK: - Dynamic island
-extension Device {
+extension MMTToolForDeviceDevice {
     static public var hasDynamicIsland: Bool {
         switch version() {
         case .iPhone14Pro,

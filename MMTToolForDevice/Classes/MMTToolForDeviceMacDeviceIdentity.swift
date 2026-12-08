@@ -2,8 +2,8 @@
 import Darwin
 import Foundation
 
-enum MacDeviceIdentity {
-    static func current() -> (type: Type, version: Version) {
+enum MMTToolForDeviceMacDeviceIdentity {
+    static func current() -> (type: MMTToolForDeviceType, version: MMTToolForDeviceVersion) {
         resolve(modelIdentifier())
     }
 
@@ -26,7 +26,7 @@ enum MacDeviceIdentity {
     }
 
     // Model identifiers: https://support.apple.com/en-us/102767
-    private static func resolve(_ identifier: String?) -> (type: Type, version: Version) {
+    private static func resolve(_ identifier: String?) -> (type: MMTToolForDeviceType, version: MMTToolForDeviceVersion) {
         guard let identifier = identifier else { return (.unknown, .unknown) }
 
         switch identifier {

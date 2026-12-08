@@ -1,5 +1,5 @@
 //
-//  ViewController.swift
+//  MMTToolForDeviceViewController.swift
 //  MMTToolForDevice
 //
 //  Created by Donghn on 03/14/2025.
@@ -9,15 +9,17 @@
 import UIKit
 import MMTToolForDevice
 
-class ViewController: UIViewController {
+class MMTToolForDeviceViewController: UIViewController {
     private let detailsLabel = UILabel()
+    private let rotationLabel = UILabel()
     private let windowSizeLabel = UILabel()
     private let observerLabel = UILabel()
     private let toggleObserverButton = UIButton(type: .system)
     private let releaseObserverButton = UIButton(type: .system)
     private weak var monitoredWindow: UIWindow?
-    private var resizeObserver: ExampleResizeObserver?
+    private var resizeObserver: MMTToolForDeviceExampleResizeObserver?
     private var observerIsRegistered = false
+    private var rotationCount = 0
     private var primaryEvents: [String: Int] = [:]
     private var observerEvents: [String: Int] = [:]
 
@@ -38,6 +40,12 @@ class ViewController: UIViewController {
         detailsLabel.numberOfLines = 0
         detailsLabel.accessibilityIdentifier = "deviceInfo"
 
+        rotationLabel.font = .preferredFont(forTextStyle: .body)
+        rotationLabel.adjustsFontForContentSizeCategory = true
+        rotationLabel.numberOfLines = 0
+        rotationLabel.accessibilityIdentifier = "interfaceRotationInfo"
+        rotationLabel.text = "Rotation: Ready\nRotations: 0"
+
         windowSizeLabel.font = .preferredFont(forTextStyle: .body)
         windowSizeLabel.adjustsFontForContentSizeCategory = true
         windowSizeLabel.numberOfLines = 0
@@ -56,7 +64,7 @@ class ViewController: UIViewController {
         releaseObserverButton.addTarget(self, action: #selector(releaseOrCreateObserver), for: .touchUpInside)
 
         let stack = UIStackView(arrangedSubviews: [
-            titleLabel, detailsLabel, windowSizeLabel, observerLabel,
+            titleLabel, detailsLabel, rotationLabel, windowSizeLabel, observerLabel,
             toggleObserverButton, releaseObserverButton
         ])
         stack.axis = .vertical
@@ -116,11 +124,24 @@ class ViewController: UIViewController {
     func displayWindowSize(_ size: CGSize, phase: String) {
         if phase != "Ready" { primaryEvents[phase, default: 0] += 1 }
         windowSizeLabel.text = """
-            Delegate 1: SceneDelegate
+            Delegate 1: Scene delegate
             Window: \(formatPoints(size.width)) x \(formatPoints(size.height)) pt
             Resize: \(phase)
             \(eventCounts(primaryEvents))
             """
+    }
+
+    func displayInterfaceRotation(_ orientation: MMTToolForDeviceWindowInterfaceOrientation) {
+        let direction: String
+        switch orientation {
+        case .portrait: direction = "Portrait"
+        case .portraitUpsideDown: direction = "Upside-down portrait"
+        case .landscapeLeft: direction = "Landscape left"
+        case .landscapeRight: direction = "Landscape right"
+        case .unknown: direction = "Unknown"
+        }
+        rotationCount += 1
+        rotationLabel.text = "Rotation: \(direction)\nRotations: \(rotationCount)"
     }
 
     func observeWindowSize(window: UIWindow) {
@@ -132,11 +153,11 @@ class ViewController: UIViewController {
     private func createObserver() {
         guard let window = monitoredWindow else { return }
         observerEvents = [:]
-        let observer = ExampleResizeObserver { [weak self] size, phase in
+        let observer = MMTToolForDeviceExampleResizeObserver { [weak self] size, phase in
             guard let self = self else { return }
             self.observerEvents[phase, default: 0] += 1
             self.observerLabel.text = """
-                Delegate 2: ExampleResizeObserver
+                Delegate 2: Resize observer
                 Window: \(self.formatPoints(size.width)) x \(self.formatPoints(size.height)) pt
                 Resize: \(phase)
                 \(self.eventCounts(self.observerEvents))
@@ -183,26 +204,26 @@ class ViewController: UIViewController {
 }
 
 @MainActor
-private final class ExampleResizeObserver: WindowSizeMonitorDelegate {
+private final class MMTToolForDeviceExampleResizeObserver: MMTToolForDeviceWindowSizeMonitorDelegate {
     private let onEvent: (CGSize, String) -> Void
 
     init(onEvent: @escaping (CGSize, String) -> Void) {
         self.onEvent = onEvent
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {
         onEvent(size, "Began")
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {
         onEvent(size, "Resizing")
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {
         onEvent(size, "Ended")
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {
         onEvent(size, "Cancelled")
     }
 }

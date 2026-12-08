@@ -19,10 +19,10 @@ public class MMTToolForDeviceModel {
     public internal(set) var isSimulator: Bool?
 
     /// The device family, such as iPhone, iPad, or MacBook Pro.
-    public internal(set) var type: Type?
+    public internal(set) var type: MMTToolForDeviceType?
 
     /// The specific device model, or `.unknown` when it is not recognized.
-    public internal(set) var version: Version?
+    public internal(set) var version: MMTToolForDeviceVersion?
 }
 
 // MARK: - Shared device model
@@ -41,27 +41,27 @@ public class MMTToolForDevice {
     public class func configDevice(windowScene: UIWindowScene? = nil) -> MMTToolForDeviceModel {
         let model = MMTToolForDeviceModel()
         let screenSize = windowScene?.screen.fixedCoordinateSpace.bounds.size
-        let type = Device.type()
+        let type = MMTToolForDeviceDevice.type()
         model.screenWidth = screenSize?.width
         model.screenHeight = screenSize?.height
         model.isSimulator = type == .simulator
         model.type = type
         model.version = type == .simulator
-            ? SimulatorDeviceVersion.current(screenSize: screenSize)
-            : Device.version()
+            ? MMTToolForDeviceSimulatorDeviceVersion.current(screenSize: screenSize)
+            : MMTToolForDeviceDevice.version()
         MMTToolForDeviceTool.share.deviceModel = model
         return model
     }
 
     /// Starts observing this window, sharing one monitor across weak delegates.
     @MainActor
-    public class func addDelegate(_ delegate: WindowSizeMonitorDelegate, window: UIWindow) {
-        WindowSizeMonitorRegistry.addDelegate(delegate, window: window)
+    public class func addDelegate(_ delegate: MMTToolForDeviceWindowSizeMonitorDelegate, window: UIWindow) {
+        MMTToolForDeviceWindowSizeMonitorRegistry.addDelegate(delegate, window: window)
     }
 
     @MainActor
-    public class func removeDelegate(_ delegate: WindowSizeMonitorDelegate, window: UIWindow) {
-        WindowSizeMonitorRegistry.removeDelegate(delegate, window: window)
+    public class func removeDelegate(_ delegate: MMTToolForDeviceWindowSizeMonitorDelegate, window: UIWindow) {
+        MMTToolForDeviceWindowSizeMonitorRegistry.removeDelegate(delegate, window: window)
     }
     #elseif os(macOS)
 
@@ -71,7 +71,7 @@ public class MMTToolForDevice {
     public class func configDevice(screen: NSScreen? = nil) -> MMTToolForDeviceModel {
         let model = MMTToolForDeviceModel()
         let frame = screen?.frame
-        let identity = MacDeviceIdentity.current()
+        let identity = MMTToolForDeviceMacDeviceIdentity.current()
         model.screenWidth = frame?.width
         model.screenHeight = frame?.height
         model.isSimulator = false
@@ -83,13 +83,13 @@ public class MMTToolForDevice {
 
     /// Starts observing this window, sharing one monitor across weak delegates.
     @MainActor
-    public class func addDelegate(_ delegate: WindowSizeMonitorDelegate, window: NSWindow) {
-        WindowSizeMonitorRegistry.addDelegate(delegate, window: window)
+    public class func addDelegate(_ delegate: MMTToolForDeviceWindowSizeMonitorDelegate, window: NSWindow) {
+        MMTToolForDeviceWindowSizeMonitorRegistry.addDelegate(delegate, window: window)
     }
 
     @MainActor
-    public class func removeDelegate(_ delegate: WindowSizeMonitorDelegate, window: NSWindow) {
-        WindowSizeMonitorRegistry.removeDelegate(delegate, window: window)
+    public class func removeDelegate(_ delegate: MMTToolForDeviceWindowSizeMonitorDelegate, window: NSWindow) {
+        MMTToolForDeviceWindowSizeMonitorRegistry.removeDelegate(delegate, window: window)
     }
     #endif
 }

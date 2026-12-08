@@ -2,7 +2,7 @@ import XCTest
 import UIKit
 @testable import MMTToolForDevice
 
-class Tests: XCTestCase {
+class MMTToolForDeviceTests: XCTestCase {
     
     override func setUp() {
         super.setUp()
@@ -25,13 +25,13 @@ class Tests: XCTestCase {
 
         XCTAssertNil(model.screenWidth)
         XCTAssertNil(model.screenHeight)
-        XCTAssertEqual(model.type, Device.type())
-        XCTAssertEqual(model.version, Device.version())
-        XCTAssertEqual(model.isSimulator, Device.isSimulator())
+        XCTAssertEqual(model.type, MMTToolForDeviceDevice.type())
+        XCTAssertEqual(model.version, MMTToolForDeviceDevice.version())
+        XCTAssertEqual(model.isSimulator, MMTToolForDeviceDevice.isSimulator())
     }
 
     func testSimulatorScreenSizesInBothOrientations() {
-        let cases: [(UIUserInterfaceIdiom, CGFloat, CGFloat, Version)] = [
+        let cases: [(UIUserInterfaceIdiom, CGFloat, CGFloat, MMTToolForDeviceVersion)] = [
             (.phone, 320, 568, .simulatorIphone4_0Inch),
             (.phone, 375, 667, .simulatorIphone4_7Inch),
             (.phone, 414, 736, .simulatorIphone5_5Inch),
@@ -57,7 +57,7 @@ class Tests: XCTestCase {
         for (idiom, width, height, expected) in cases {
             for size in [CGSize(width: width, height: height), CGSize(width: height, height: width)] {
                 XCTAssertEqual(
-                    SimulatorDeviceVersion.resolve(screenSize: size, idiom: idiom),
+                    MMTToolForDeviceSimulatorDeviceVersion.resolve(screenSize: size, idiom: idiom),
                     expected,
                     "\(idiom): \(size)"
                 )
@@ -66,7 +66,7 @@ class Tests: XCTestCase {
     }
 
     func testSimulatorIpadSharedDimensions() {
-        let cases: [(CGFloat, CGFloat, String, Version)] = [
+        let cases: [(CGFloat, CGFloat, String, MMTToolForDeviceVersion)] = [
             (768, 1024, "iPad11,1", .simulatorIpad7_9Inch),
             (768, 1024, "iPad6,11", .simulatorIpad9_7Inch),
             (820, 1180, "iPad14,8", .simulatorIpad11Inch),
@@ -76,7 +76,7 @@ class Tests: XCTestCase {
         ]
         for (width, height, identifier, expected) in cases {
             XCTAssertEqual(
-                SimulatorDeviceVersion.resolve(
+                MMTToolForDeviceSimulatorDeviceVersion.resolve(
                     screenSize: CGSize(width: width, height: height),
                     idiom: .pad,
                     modelIdentifier: identifier
@@ -89,7 +89,7 @@ class Tests: XCTestCase {
 
     func testSimulatorFallbacks() {
         XCTAssertEqual(
-            SimulatorDeviceVersion.resolve(screenSize: nil, idiom: .pad, modelIdentifier: "iPad11,1"),
+            MMTToolForDeviceSimulatorDeviceVersion.resolve(screenSize: nil, idiom: .pad, modelIdentifier: "iPad11,1"),
             .simulator
         )
         for (size, idiom) in [
@@ -98,13 +98,13 @@ class Tests: XCTestCase {
             (CGSize(width: 820, height: 1180), .phone),
             (CGSize(width: 390, height: 844), .unspecified)
         ] {
-            XCTAssertEqual(SimulatorDeviceVersion.resolve(screenSize: size, idiom: idiom), .simulator)
+            XCTAssertEqual(MMTToolForDeviceSimulatorDeviceVersion.resolve(screenSize: size, idiom: idiom), .simulator)
         }
     }
 
     func testSimulatorFamilyOverridesCompatibilityModeIdiom() {
         XCTAssertEqual(
-            SimulatorDeviceVersion.resolve(
+            MMTToolForDeviceSimulatorDeviceVersion.resolve(
                 screenSize: CGSize(width: 820, height: 1180),
                 idiom: .phone,
                 modelIdentifier: "iPad15,7"
@@ -112,7 +112,7 @@ class Tests: XCTestCase {
             .simulatorIpad10_9Inch
         )
         XCTAssertEqual(
-            SimulatorDeviceVersion.resolve(
+            MMTToolForDeviceSimulatorDeviceVersion.resolve(
                 screenSize: CGSize(width: 320, height: 568),
                 idiom: .phone,
                 modelIdentifier: "iPod9,1"
@@ -140,15 +140,15 @@ class Tests: XCTestCase {
         )
         XCTAssertEqual(model.screenWidth, scene.screen.fixedCoordinateSpace.bounds.width)
         XCTAssertEqual(model.screenHeight, scene.screen.fixedCoordinateSpace.bounds.height)
-        XCTAssertEqual(Device.version(), .simulator)
+        XCTAssertEqual(MMTToolForDeviceDevice.version(), .simulator)
         #endif
     }
     
     @MainActor
     func testWindowResizeLifecycleAndDebounce() async throws {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
-        let monitor = WindowSizeMonitor(window: window)
-        let delegate = WindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window)
+        let delegate = MMTToolForDeviceWindowResizeRecorder()
         monitor.addDelegate(delegate)
         monitor.start()
         monitor.start()
@@ -180,10 +180,10 @@ class Tests: XCTestCase {
     func testWindowMonitorsAreIndependentAndStopCancels() async {
         let first = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
         let second = UIWindow(frame: CGRect(x: 0, y: 0, width: 500, height: 700))
-        let firstMonitor = WindowSizeMonitor(window: first)
-        let secondMonitor = WindowSizeMonitor(window: second)
-        let firstDelegate = WindowResizeRecorder()
-        let secondDelegate = WindowResizeRecorder()
+        let firstMonitor = MMTToolForDeviceWindowSizeMonitor(window: first)
+        let secondMonitor = MMTToolForDeviceWindowSizeMonitor(window: second)
+        let firstDelegate = MMTToolForDeviceWindowResizeRecorder()
+        let secondDelegate = MMTToolForDeviceWindowResizeRecorder()
         firstMonitor.addDelegate(firstDelegate)
         secondMonitor.addDelegate(secondDelegate)
         firstMonitor.start()
@@ -213,8 +213,8 @@ class Tests: XCTestCase {
     @MainActor
     func testWindowResizeSuspendsAndResumes() async {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
-        let monitor = WindowSizeMonitor(window: window)
-        let delegate = WindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window)
+        let delegate = MMTToolForDeviceWindowResizeRecorder()
         monitor.addDelegate(delegate)
         monitor.start()
         resize(window, to: CGSize(width: 420, height: 620))
@@ -235,9 +235,9 @@ class Tests: XCTestCase {
     @MainActor
     func testMultipleWindowDelegatesAndRemoval() async {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
-        let monitor = WindowSizeMonitor(window: window)
-        let first = WindowResizeRecorder()
-        let second = WindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window)
+        let first = MMTToolForDeviceWindowResizeRecorder()
+        let second = MMTToolForDeviceWindowResizeRecorder()
         XCTAssertTrue(monitor.start(delegates: [first, second, first]) === monitor)
         XCTAssertTrue(monitor.isMonitoring)
         resize(window, to: CGSize(width: 420, height: 620))
@@ -261,16 +261,16 @@ class Tests: XCTestCase {
     @MainActor
     func testWindowDelegatesAreWeakAndCanRemoveThemselves() async {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
-        let monitor = WindowSizeMonitor(window: window)
-        let remaining = WindowResizeRecorder()
-        var released: WindowResizeRecorder? = WindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window)
+        let remaining = MMTToolForDeviceWindowResizeRecorder()
+        var released: MMTToolForDeviceWindowResizeRecorder? = MMTToolForDeviceWindowResizeRecorder()
         weak var weakDelegate = released
         if let released = released { monitor.addDelegate(released) }
         monitor.addDelegate(remaining)
         released = nil
         XCTAssertNil(weakDelegate)
 
-        let oneShot = WindowResizeRecorder()
+        let oneShot = MMTToolForDeviceWindowResizeRecorder()
         oneShot.onBegin = { [weak oneShot, weak monitor] in
             if let oneShot = oneShot { monitor?.removeDelegate(oneShot) }
         }
@@ -287,9 +287,9 @@ class Tests: XCTestCase {
     func testPublicDelegateRegistrationManagesWindowMonitors() async {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
         let otherWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 500, height: 700))
-        let first = WindowResizeRecorder()
-        let second = WindowResizeRecorder()
-        let other = WindowResizeRecorder()
+        let first = MMTToolForDeviceWindowResizeRecorder()
+        let second = MMTToolForDeviceWindowResizeRecorder()
+        let other = MMTToolForDeviceWindowResizeRecorder()
         MMTToolForDevice.addDelegate(first, window: window)
         MMTToolForDevice.addDelegate(first, window: window)
         MMTToolForDevice.addDelegate(second, window: window)
@@ -318,7 +318,7 @@ class Tests: XCTestCase {
 
     @MainActor
     func testRegistrationPrunesMonitorForReleasedWindow() async {
-        let listener = WindowResizeRecorder()
+        let listener = MMTToolForDeviceWindowResizeRecorder()
         weak var releasedWindow: UIWindow?
         autoreleasepool {
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
@@ -343,6 +343,109 @@ class Tests: XCTestCase {
         window.layoutIfNeeded()
     }
 
+    @MainActor
+    func testInterfaceRotationIsIndependentOfWindowSizeAndOtherMonitors() async {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let otherWindow = UIWindow(frame: window.frame)
+        let first = MMTToolForDeviceWindowResizeRecorder()
+        let second = MMTToolForDeviceWindowResizeRecorder()
+        let other = MMTToolForDeviceWindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [first, second, first])
+        let otherMonitor = MMTToolForDeviceWindowSizeMonitor(window: otherWindow).start(delegates: [other])
+        defer {
+            monitor.stop()
+            otherMonitor.stop()
+        }
+
+        monitor.updateInterfaceOrientation(.portrait)
+        otherMonitor.updateInterfaceOrientation(.portrait)
+        XCTAssertTrue(first.orientations.isEmpty)
+        resize(window, to: CGSize(width: 500, height: 600))
+        monitor.updateInterfaceOrientation(.portrait)
+        XCTAssertTrue(first.orientations.isEmpty)
+        let resizeCount = first.events.count
+
+        monitor.updateInterfaceOrientation(.landscapeLeft)
+        monitor.updateInterfaceOrientation(.landscapeLeft)
+        monitor.updateInterfaceOrientation(.landscapeRight)
+        monitor.updateInterfaceOrientation(.unknown)
+        monitor.updateInterfaceOrientation(.landscapeRight)
+        XCTAssertEqual(first.orientations, [.landscapeLeft, .landscapeRight])
+        XCTAssertEqual(first.orientations, second.orientations)
+        XCTAssertTrue(other.orientations.isEmpty)
+        XCTAssertEqual(first.events.count, resizeCount)
+        XCTAssertEqual(window.bounds.size, CGSize(width: 500, height: 600))
+
+        monitor.removeDelegate(second)
+        monitor.updateInterfaceOrientation(.portraitUpsideDown)
+        XCTAssertEqual(first.orientations, [.landscapeLeft, .landscapeRight, .portraitUpsideDown])
+        XCTAssertEqual(second.orientations, [.landscapeLeft, .landscapeRight])
+    }
+
+    @MainActor
+    func testInterfaceRotationSuspensionStopAndRestart() async {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let delegate = MMTToolForDeviceWindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [delegate])
+        defer { monitor.stop() }
+        monitor.updateInterfaceOrientation(.portrait)
+        monitor.updateInterfaceOrientation(.landscapeLeft)
+
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        monitor.updateInterfaceOrientation(.landscapeRight)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        monitor.updateInterfaceOrientation(.landscapeRight)
+        XCTAssertEqual(delegate.orientations, [.landscapeLeft])
+        monitor.updateInterfaceOrientation(.portrait)
+        XCTAssertEqual(delegate.orientations, [.landscapeLeft, .portrait])
+
+        monitor.stop()
+        monitor.updateInterfaceOrientation(.portraitUpsideDown)
+        XCTAssertEqual(delegate.orientations, [.landscapeLeft, .portrait])
+        monitor.start()
+        monitor.updateInterfaceOrientation(.landscapeRight)
+        XCTAssertEqual(delegate.orientations, [.landscapeLeft, .portrait])
+        monitor.updateInterfaceOrientation(.landscapeLeft)
+        XCTAssertEqual(delegate.orientations, [.landscapeLeft, .portrait, .landscapeLeft])
+    }
+
+    @MainActor
+    func testSceneGeometryChangesDeliverInterfaceRotation() async throws {
+        guard #available(iOS 16.0, *) else {
+            throw XCTSkip("Programmatic scene geometry requests require iOS 16.")
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = try XCTUnwrap(scene.windows.first { $0.rootViewController != nil })
+        let original = scene.effectiveGeometry.interfaceOrientation
+        XCTAssertNotEqual(original, .unknown)
+        let target: UIInterfaceOrientation = original == .portrait ? .landscapeLeft : .portrait
+        let expected: [UIInterfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation] = [
+            .portrait: .portrait,
+            .portraitUpsideDown: .portraitUpsideDown,
+            .landscapeLeft: .landscapeLeft,
+            .landscapeRight: .landscapeRight
+        ]
+        let delegate = MMTToolForDeviceWindowResizeRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [delegate])
+        defer { monitor.stop() }
+        XCTAssertTrue(delegate.orientations.isEmpty)
+
+        for orientation in [target, original] {
+            let expectedOrientation = try XCTUnwrap(expected[orientation])
+            let rotated = expectation(description: "Scene rotates to \(orientation.rawValue)")
+            delegate.onRotate = { rotated.fulfill() }
+            let mask = UIInterfaceOrientationMask(rawValue: 1 << orientation.rawValue)
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { error in
+                XCTFail("Scene rotation failed: \(error)")
+                rotated.fulfill()
+            }
+            await fulfillment(of: [rotated], timeout: 5)
+            XCTAssertEqual(scene.effectiveGeometry.interfaceOrientation, orientation)
+            XCTAssertEqual(delegate.orientations.last, expectedOrientation)
+        }
+        XCTAssertEqual(delegate.orientations.count, 2)
+    }
+
     func testPerformanceExample() {
         // This is an example of a performance test case.
         self.measure() {
@@ -354,28 +457,36 @@ class Tests: XCTestCase {
 }
 
 @MainActor
-private final class WindowResizeRecorder: WindowSizeMonitorDelegate {
+private final class MMTToolForDeviceWindowResizeRecorder: MMTToolForDeviceWindowSizeMonitorDelegate {
     var events: [(phase: String, size: CGSize)] = []
-    weak var lastMonitor: WindowSizeMonitor?
+    var orientations: [MMTToolForDeviceWindowInterfaceOrientation] = []
+    weak var lastMonitor: MMTToolForDeviceWindowSizeMonitor?
     var onEnd: (() -> Void)?
     var onBegin: (() -> Void)?
+    var onRotate: (() -> Void)?
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation) {
+        lastMonitor = monitor
+        orientations.append(orientation)
+        onRotate?()
+    }
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {
         lastMonitor = monitor
         events.append(("begin", size))
         onBegin?()
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {
         events.append(("resize", size))
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {
         events.append(("end", size))
         onEnd?()
     }
 
-    func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {
         events.append(("cancel", size))
     }
 }

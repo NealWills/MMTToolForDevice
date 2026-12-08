@@ -1,12 +1,12 @@
 //
-//  Version.swift
+//  MMTToolForDeviceVersion.swift
 //  Device
 //
 //  Created by Lucas Ortis on 30/10/2015.
 //  Copyright © 2015 Ekhoo. All rights reserved.
 //
 
-public enum Version: String {
+public enum MMTToolForDeviceVersion: String {
     /*** iPhone ***/
     case iPhone2G
     case iPhone3G

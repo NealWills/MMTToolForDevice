@@ -1,9 +1,9 @@
 #if os(iOS)
 import UIKit
 
-enum SimulatorDeviceVersion {
+enum MMTToolForDeviceSimulatorDeviceVersion {
     @MainActor
-    static func current(screenSize: CGSize?) -> Version {
+    static func current(screenSize: CGSize?) -> MMTToolForDeviceVersion {
         resolve(
             screenSize: screenSize,
             idiom: UIDevice.current.userInterfaceIdiom,
@@ -15,7 +15,7 @@ enum SimulatorDeviceVersion {
         screenSize: CGSize?,
         idiom: UIUserInterfaceIdiom,
         modelIdentifier: String? = nil
-    ) -> Version {
+    ) -> MMTToolForDeviceVersion {
         guard let screenSize = screenSize else { return .simulator }
         let width = min(screenSize.width, screenSize.height)
         let height = max(screenSize.width, screenSize.height)

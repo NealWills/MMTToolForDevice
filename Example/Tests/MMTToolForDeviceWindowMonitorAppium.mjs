@@ -3,6 +3,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const server = process.env.APPIUM_URL ?? 'http://127.0.0.1:4723';
 const bundleId = 'org.cocoapods.demo.MMTToolForDevice-Example';
+const args = process.argv.slice(2);
+assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--rotation'), 'Usage: node MMTToolForDeviceWindowMonitorAppium.mjs [--rotation]');
+const rotationOnly = args[0] === '--rotation';
 let sessionId = process.env.APPIUM_SESSION_ID;
 let screenHandle;
 if (process.env.RESIZE_HANDLE_X !== undefined || process.env.RESIZE_HANDLE_Y !== undefined) {
@@ -122,26 +125,7 @@ function verifyResize(before, after, bothDelegates) {
     console.log(JSON.stringify({ size: after.first.size, primaryEvents: delta, secondaryEvents: changes(after.second, before.second) }));
 }
 
-try {
-    if (!sessionId) {
-        assert.ok(process.env.SIMULATOR_UDID, 'Set SIMULATOR_UDID to the booted iPad simulator ID.');
-        const session = await request('POST', '/session', {
-            capabilities: {
-                alwaysMatch: {
-                    platformName: 'iOS',
-                    'appium:automationName': 'XCUITest',
-                    'appium:udid': process.env.SIMULATOR_UDID,
-                    'appium:bundleId': bundleId,
-                    'appium:noReset': true,
-                    'appium:shouldTerminateApp': false,
-                    'appium:newCommandTimeout': 600,
-                    'appium:waitForIdleTimeout': 0,
-                },
-            },
-        });
-        sessionId = session.sessionId;
-    }
-    await context(bundleId);
+async function verifyWindowResizing() {
     if (await label('releaseResizeObserver') === 'Create observer') await click('releaseResizeObserver');
     if (await label('toggleResizeObserver') === 'Add observer') await click('toggleResizeObserver');
     await sleep(800);
@@ -176,6 +160,75 @@ try {
     after = await dragWindow(-40, -60);
     verifyResize(before, after, true);
     console.log('PASS: a new observer receives callbacks; Example remains running');
+}
+
+async function rotationStatus() {
+    const text = await label('interfaceRotationInfo');
+    const status = text.match(/^Rotation: (.+)\s+Rotations: (\d+)$/);
+    assert.ok(status, `Missing interface rotation status: ${text}`);
+    return { direction: status[1], count: Number(status[2]) };
+}
+
+async function verifyInterfaceRotation() {
+    assert.equal(await command('GET', '/orientation'), 'PORTRAIT', 'Start the Example in portrait.');
+    const initial = await rotationStatus();
+    const device = await label('deviceInfo');
+    let expectedCount = initial.count;
+    let landscapeSize;
+
+    // WebDriverAgent rotates the device, so the app's interface uses the opposite landscape side.
+    for (const [z, direction] of [[90, 'Landscape left'], [270, 'Landscape right'], [0, 'Portrait']]) {
+        await command('POST', '/rotation', { x: 0, y: 0, z });
+        const deadline = Date.now() + 5_000;
+        let status = await rotationStatus();
+        while (status.count === expectedCount && Date.now() < deadline) {
+            await sleep(200);
+            status = await rotationStatus();
+        }
+        assert.deepEqual(status, { direction, count: ++expectedCount });
+        if (z !== 0) {
+            const { width, height } = await hierarchyFrame('XCUIElementTypeWindow', { visible: 'true' });
+            assert.ok(width > height, `Expected a landscape window, got ${width} x ${height}.`);
+            if (landscapeSize) {
+                assert.deepEqual([width, height], landscapeSize, 'The 180-degree rotation should leave the window size unchanged.');
+            }
+            landscapeSize = [width, height];
+        }
+        console.log(`PASS: rotation callback #${status.count}: ${status.direction}`);
+    }
+
+    await command('POST', '/rotation', { x: 0, y: 0, z: 0 });
+    await sleep(300);
+    assert.deepEqual(await rotationStatus(), { direction: 'Portrait', count: expectedCount });
+    assert.equal(await label('deviceInfo'), device, 'Rotation must not alter fixed screen dimensions or device classification.');
+    console.log('PASS: repeating the same orientation produces no extra callback');
+}
+
+try {
+    if (!sessionId) {
+        assert.ok(process.env.SIMULATOR_UDID, 'Set SIMULATOR_UDID to the booted simulator ID.');
+        const session = await request('POST', '/session', {
+            capabilities: {
+                alwaysMatch: {
+                    platformName: 'iOS',
+                    'appium:automationName': 'XCUITest',
+                    'appium:udid': process.env.SIMULATOR_UDID,
+                    'appium:bundleId': bundleId,
+                    'appium:noReset': true,
+                    'appium:shouldTerminateApp': false,
+                    'appium:newCommandTimeout': 600,
+                    'appium:waitForIdleTimeout': 0,
+                },
+            },
+        });
+        sessionId = session.sessionId;
+    }
+    await context(bundleId);
+    if (rotationOnly) {
+        await verifyInterfaceRotation();
+    } else {
+        await verifyWindowResizing();
+    }
 } finally {
     if (sessionId) {
         await context(bundleId);

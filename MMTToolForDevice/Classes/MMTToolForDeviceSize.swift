@@ -1,12 +1,12 @@
 //
-//  Size.swift
+//  MMTToolForDeviceSize.swift
 //  Device
 //
 //  Created by Lucas Ortis on 30/10/2015.
 //  Copyright © 2015 Ekhoo. All rights reserved.
 //
 
-public enum Size: Int, Comparable {
+public enum MMTToolForDeviceSize: Int, Comparable {
     case unknownSize = 0
     #if os(iOS)
     /// iPhone 2G, 3G, 3GS, 4, 4S, iPod Touch 4th gen.
@@ -69,10 +69,10 @@ public enum Size: Int, Comparable {
     #endif
 }
 
-public func <(lhs: Size, rhs: Size) -> Bool {
+public func <(lhs: MMTToolForDeviceSize, rhs: MMTToolForDeviceSize) -> Bool {
     return lhs.rawValue < rhs.rawValue
 }
 
-public func ==(lhs: Size, rhs: Size) -> Bool {
+public func ==(lhs: MMTToolForDeviceSize, rhs: MMTToolForDeviceSize) -> Bool {
     return lhs.rawValue == rhs.rawValue
 }

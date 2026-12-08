@@ -14,8 +14,8 @@ up to date with the latest iPhone, iPad and iPod touch models.
 
 ## Features
 
-- 🍎 Readable device model — turn `"iPhone16,1"` into `Device.version() == .iPhone15Pro`
-- 📐 Screen size — a `Comparable` `Size` enum (3.5" through 13", plus the foldable iPhone Duo)
+- 🍎 Readable device model — turn `"iPhone16,1"` into `MMTToolForDeviceDevice.version() == .iPhone15Pro`
+- 📐 Screen size — a `Comparable` `MMTToolForDeviceSize` enum (3.5" through 13", plus the foldable iPhone Duo)
 - 📱 Device type — `iPhone` / `iPad` / `iPod` / `simulator`
 - 🏝️ Convenience helpers — `isPhone()`, `isPad()`, `isPod()`, `isSimulator()`, `isRetina()`, `hasDynamicIsland`
 - 🔌 No dependencies, pure Swift, `#if os(iOS)` guarded
@@ -24,7 +24,7 @@ up to date with the latest iPhone, iPad and iPod touch models.
 
 - iOS 13.0+ (macOS 13.1+ through Swift Package Manager)
 - Swift 5.5+
-- Xcode 13.2 or later
+- Xcode 14 or later
 
 ## Installation
 
@@ -66,17 +66,22 @@ pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.g
 import MMTToolForDevice
 
 // Raw hardware identifier, e.g. "iPhone16,1"
-Device.getDeviceCode()
+MMTToolForDeviceDevice.getDeviceCode()
 
 // Readable model, e.g. .iPhone15Pro
-Device.version()
+MMTToolForDeviceDevice.version()
 
 // Screen size, e.g. .screen6_1Inch
-Device.size()
+MMTToolForDeviceDevice.size()
 
 // Device type, e.g. .iPhone
-Device.type()
+MMTToolForDeviceDevice.type()
 ```
+
+The module name has not changed. When migrating from the unprefixed API, use
+`MMTToolForDeviceDevice`, `MMTToolForDeviceType`, `MMTToolForDeviceVersion`,
+`MMTToolForDeviceSize`, and the prefixed window types below. No old type aliases
+are provided; method names and enum cases are unchanged.
 
 ### iOS device information
 
@@ -101,14 +106,41 @@ MMTToolForDevice.addDelegate(layoutController, window: window)
 MMTToolForDevice.removeDelegate(self, window: window)
 ```
 
-Implement all four delegate methods:
+Conform to `MMTToolForDeviceWindowSizeMonitorDelegate` and implement all four
+resize methods:
 
 ```swift
-func windowSizeMonitor(_ monitor: WindowSizeMonitor, didBeginResizing size: CGSize) {}
-func windowSizeMonitor(_ monitor: WindowSizeMonitor, didResize size: CGSize) {}
-func windowSizeMonitor(_ monitor: WindowSizeMonitor, didEndResizing size: CGSize) {}
-func windowSizeMonitor(_ monitor: WindowSizeMonitor, didCancelResizing size: CGSize) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize) {}
+func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize) {}
 ```
+
+On iOS, optionally implement the interface-rotation callback on the same delegate:
+
+```swift
+func windowSizeMonitor(
+    _ monitor: MMTToolForDeviceWindowSizeMonitor,
+    didRotateTo orientation: MMTToolForDeviceWindowInterfaceOrientation
+) {
+    // Update orientation-dependent UI using .portrait, .landscapeLeft, etc.
+}
+```
+
+The SDK converts UIKit's orientation to `MMTToolForDeviceWindowInterfaceOrientation`.
+Delegates that only listen for resize events do not need to implement this
+method. It reports changes to the monitored window scene's **interface**
+orientation, not physical device orientation. A 180-degree rotation is reported
+even when the window size stays the same; resizing alone or turning a device
+whose interface remains locked does not trigger it. Registration emits no initial
+rotation event, and `.unknown` orientations are ignored.
+
+Register after the window is connected to its scene. iOS 16+ observes the scene's
+geometry changes; iOS 13-15 samples its interface orientation at 10 Hz while
+monitoring is active. Rotation callbacks run on the main actor and share the
+resize monitor's weak delegates, removal, stop, and suspension behavior.
+Reactivation refreshes the orientation baseline without reporting background
+rotations. This callback is unavailable on macOS.
 
 Released delegates disappear automatically; no `deinit` removal or async capture
 of `self` is needed. Each event uses a snapshot, so a delegate removed during a
@@ -119,7 +151,7 @@ reference. If delegates are released without removal, the next observation
 event for that monitor stops it. The internal registry holds monitors, not
 windows. Released-window entries are pruned on the next registration change
 or when their monitor next handles an observation event. Registration emits no
-initial resize event. Advanced callers may still manage a `WindowSizeMonitor`
+initial resize event. Advanced callers may still manage a `MMTToolForDeviceWindowSizeMonitor`
 directly.
 
 `size.width` and `size.height` are in points: window bounds on iOS, the window's
@@ -141,15 +173,30 @@ dimensions. These never overwrite device/screen information.
 UIKit observation uses a transparent, noninteractive autoresizing subview;
 AppKit uses window notifications. Neither replaces your window/scene delegate.
 The Example shows full-screen dimensions and two independent delegates' window
-dimensions/event counts. Its buttons remove/re-add the second delegate or
+dimensions/event counts, plus the first delegate's last reported interface
+orientation and rotation count. Its buttons remove/re-add the second delegate or
 release/recreate it without explicit removal, demonstrating weak registration.
+
+To test interface rotation with Appium, build/install the Example on an iPhone
+simulator, disable rotation lock, and start in portrait. With a local Appium
+server and its XCUITest driver running:
+
+```sh
+SIMULATOR_UDID=<booted-iPhone-UDID> node Example/Tests/MMTToolForDeviceWindowMonitorAppium.mjs --rotation
+```
+
+The script switches from portrait to both landscape orientations and back,
+including a 180-degree rotation between landscape orientations. Each change
+must produce exactly one callback with the correct direction. Repeating
+portrait must produce no new callback, and the device information must stay
+unchanged.
 
 To run the real-window Appium checks, build/install the Example, open it in a
 floating window on an iPad simulator, and keep the bottom-right resize handle
 visible. With Appium's XCUITest driver installed and a local Appium server running:
 
 ```sh
-SIMULATOR_UDID=<booted-iPad-UDID> node Example/Tests/window-monitor-appium.mjs
+SIMULATOR_UDID=<booted-iPad-UDID> node Example/Tests/MMTToolForDeviceWindowMonitorAppium.mjs
 ```
 
 The script drags the system resize handle and checks both delegates' dimensions
@@ -171,7 +218,7 @@ supports iPhone-only apps running on iPad simulators. Without a scene, or when t
 dimensions are not recognized, the version remains `.simulator`. The type
 remains `.simulator` and `isSimulator` remains `true`.
 Real-device and macOS identification are unchanged, and the legacy
-`Device.version()` continues to return `.simulator` on simulators.
+`MMTToolForDeviceDevice.version()` continues to return `.simulator` on simulators.
 
 #### iPhone
 
@@ -207,7 +254,7 @@ for both 6.1- and 6.5-inch models.
 For shared iPad dimensions, `SIMULATOR_MODEL_IDENTIFIER` distinguishes known
 mini and Air models. Missing or unrecognized identifiers use the representative
 size listed first. Classification is internal to
-[SimulatorDeviceVersion.swift](MMTToolForDevice/Classes/SimulatorDeviceVersion.swift)
+[MMTToolForDeviceSimulatorDeviceVersion.swift](MMTToolForDevice/Classes/MMTToolForDeviceSimulatorDeviceVersion.swift)
 and does not use `UIScreen.main` or window dimensions.
 
 ### macOS device information
@@ -218,7 +265,7 @@ When building the Swift sources for macOS, call
 display. The returned model contains full-display dimensions in points when a
 screen is supplied, plus the Mac family (`type`) and model (`version`) based on
 `hw.model`. The internal lookup lives in
-[MacDeviceIdentity.swift](MMTToolForDevice/Classes/MacDeviceIdentity.swift).
+[MMTToolForDeviceMacDeviceIdentity.swift](MMTToolForDevice/Classes/MMTToolForDeviceMacDeviceIdentity.swift).
 Unmapped models return `.unknown` for `version`; some older
 identifiers still provide a known family. See
 [Apple's model identifier reference](https://support.apple.com/en-us/102767).
@@ -227,21 +274,21 @@ The CocoaPods spec still declares iOS only.
 ### Convenience helpers
 
 ```swift
-Device.isPhone()          // true on iPhone
-Device.isPad()            // true on iPad
-Device.isPod()            // true on iPod touch
-Device.isSimulator()      // true on the Simulator
-Device.isRetina()         // true on Retina displays
-Device.hasDynamicIsland   // true on models with a Dynamic Island
+MMTToolForDeviceDevice.isPhone()          // true on iPhone
+MMTToolForDeviceDevice.isPad()            // true on iPad
+MMTToolForDeviceDevice.isPod()            // true on iPod touch
+MMTToolForDeviceDevice.isSimulator()      // true on the Simulator
+MMTToolForDeviceDevice.isRetina()         // true on Retina displays
+MMTToolForDeviceDevice.hasDynamicIsland   // true on models with a Dynamic Island
 ```
 
 ### Comparing screen sizes
 
-`Size` conforms to `Comparable`, so you can compare sizes with the standard
+`MMTToolForDeviceSize` conforms to `Comparable`, so you can compare sizes with the standard
 operators:
 
 ```swift
-if Device.size() > .screen4_7Inch {
+if MMTToolForDeviceDevice.size() > .screen4_7Inch {
     // The screen is larger than a 4.7-inch iPhone
 }
 ```
