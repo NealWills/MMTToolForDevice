@@ -2,9 +2,7 @@
 
 # MMTToolForDevice
 
-[![Version](https://img.shields.io/cocoapods/v/MMTToolForDevice.svg?style=flat)](https://cocoapods.org/pods/MMTToolForDevice)
-[![License](https://img.shields.io/cocoapods/l/MMTToolForDevice.svg?style=flat)](https://cocoapods.org/pods/MMTToolForDevice)
-[![Platform](https://img.shields.io/cocoapods/p/MMTToolForDevice.svg?style=flat)](https://cocoapods.org/pods/MMTToolForDevice)
+[![SDK Tests](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml/badge.svg?branch=master&event=push)](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml)
 [![Swift](https://img.shields.io/badge/Swift-5.0-orange.svg?style=flat)](https://swift.org)
 
 A lightweight, dependency-free Swift library for identifying the iOS device your
