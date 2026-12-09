@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.3 - 2026-12-09
+
+### Fixed
+
+- Preserve a known iPhone Duo hinge state when `configDevice(windowScene:)`
+  creates a new device snapshot.
+- Keep window monitor hinge status synchronized with the shared device model.
+
+### Updated
+
+- Add Swift Package Manager, Swift, and platform badges to the README.
+
 ## 1.0.1 - 2026-12-08
 
 ### Added
