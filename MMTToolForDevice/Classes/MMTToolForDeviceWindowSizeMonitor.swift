@@ -135,6 +135,9 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
     private var orientationDisplayLink: CADisplayLink?
     private var pendingRotation: (id: UUID, from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation)?
     private var hingeStatus: MMTToolForDeviceHingeStatus?
+    var currentHingeStatus: MMTToolForDeviceHingeStatus? {
+        hingeStatus
+    }
 
     public init(window: UIWindow) {
         self.window = window
@@ -177,6 +180,11 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         #if os(iOS)
         currentSize = window.bounds.size
         interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene)
+        if hingeStatus == nil,
+           let model = MMTToolForDeviceTool.share.deviceModel,
+           model.version == .iPhoneDuo || model.version == .simulatorIphoneDuo {
+            hingeStatus = model.iphoneDuoFoldStatus
+        }
         let view = MMTToolForDeviceWindowSizeObservationView(frame: window.bounds)
         view.monitor = self
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -394,6 +402,11 @@ enum MMTToolForDeviceWindowSizeMonitorRegistry {
         removeReleasedWindows()
         let monitor = monitors[ObjectIdentifier(window)]
         monitor?.removeDelegate(delegate)
+    }
+
+    static func monitor(for window: MMTToolForDeviceWindow) -> MMTToolForDeviceWindowSizeMonitor? {
+        removeReleasedWindows()
+        return monitors[ObjectIdentifier(window)]
     }
 
     fileprivate static func removeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor) {

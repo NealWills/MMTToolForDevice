@@ -65,6 +65,8 @@ public class MMTToolForDevice {
     @discardableResult
     public class func configDevice(windowScene: UIWindowScene? = nil) -> MMTToolForDeviceModel {
         let model = MMTToolForDeviceModel()
+        let previousModel = MMTToolForDeviceTool.share.deviceModel
+        let previousStatus = previousModel?.iphoneDuoFoldStatus ?? .fullyOpen
         let screenSize = windowScene?.screen.fixedCoordinateSpace.bounds.size
         let type = MMTToolForDeviceDevice.type()
         if let screenSize {
@@ -84,7 +86,20 @@ public class MMTToolForDevice {
         } else {
             model.version = MMTToolForDeviceDevice.version()
         }
-        model.iphoneDuoFoldStatus = .fullyOpen
+        let isDuo =
+            model.version == .iPhoneDuo ||
+            model.version == .simulatorIphoneDuo
+        let previousIsDuo =
+            previousModel?.version == .iPhoneDuo ||
+            previousModel?.version == .simulatorIphoneDuo
+        let monitorStatus = windowScene?.windows.lazy
+            .compactMap { MMTToolForDeviceWindowSizeMonitorRegistry.monitor(for: $0)?.currentHingeStatus }
+            .first
+        if let monitorStatus {
+            model.iphoneDuoFoldStatus = isDuo || previousIsDuo ? monitorStatus : .fullyOpen
+        } else {
+            model.iphoneDuoFoldStatus = isDuo || previousIsDuo ? previousStatus : .fullyOpen
+        }
         MMTToolForDeviceTool.share.deviceModel = model
         return model
     }

@@ -434,6 +434,20 @@ struct MMTToolForDeviceTests {
         #endif
     }
 
+    @Test @MainActor func configurationPreservesKnownDuoHingeStatus() {
+        let initial = MMTToolForDevice.configDevice()
+        initial.version = .iPhoneDuo
+        let window = makeWindow()
+        let recorder = MMTToolForDeviceTestRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [recorder])
+        defer { monitor.stop() }
+        monitor.updateHingeStatus(.closed)
+
+        let reconfigured = MMTToolForDevice.configDevice()
+        #expect(reconfigured.iphoneDuoFoldStatus == .closed)
+        #expect(reconfigured.hingeStatus == .closed)
+    }
+
     @Test @MainActor func hingeTransitionsReportWindowSizeAndIgnoreRepeatedStates() {
         let window = makeWindow()
         let recorder = MMTToolForDeviceTestRecorder()

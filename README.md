@@ -3,7 +3,9 @@
 # MMTToolForDevice
 
 [![SDK Tests](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml)
-[![Swift](https://img.shields.io/badge/Swift-5.0-orange.svg?style=flat)](https://swift.org)
+[![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-orange.svg)](https://swift.org/package-manager/)
+[![Swift](https://img.shields.io/badge/Swift-5.5-orange.svg?style=flat)](https://swift.org)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%2013%20%7C%20macOS%2013.1-blue.svg?style=flat)](Package.swift)
 
 A lightweight, dependency-free Swift library for identifying the iOS device your
 app is running on. `MMTToolForDevice` maps the hardware machine identifier
