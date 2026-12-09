@@ -102,7 +102,9 @@ current direction as `MMTToolForDeviceWindowInterfaceOrientation`. It is
 information without screen dimensions or a known orientation.
 The model also exposes `iphoneDuoFoldStatus` and the matching `hingeStatus`
 alias. Their initial value is `.fullyOpen` (`.full` is a convenience alias),
-and non-iPhone-Duo devices keep this value.
+and non-iPhone-Duo devices keep this value. Pass both `windowScene` and `window`
+to `configDevice(windowScene:window:)` so iPhone Duo hinge observation starts
+from the exact window instead of waiting for its scene window list.
 
 ### Window size monitoring (iOS / macOS)
 

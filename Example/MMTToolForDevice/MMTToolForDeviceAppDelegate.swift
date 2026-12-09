@@ -53,7 +53,7 @@ class MMTToolForDeviceSceneDelegate: UIResponder, UIWindowSceneDelegate, MMTTool
             return
         }
 
-        let model = MMTToolForDevice.configDevice(windowScene: windowScene)
+        let model = MMTToolForDevice.configDevice(windowScene: windowScene, window: window)
         controller.displayDeviceInfo(model)
         MMTToolForDevice.addDelegate(self, window: window)
         controller.observeWindowSize(window: window)

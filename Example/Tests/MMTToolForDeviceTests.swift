@@ -443,9 +443,11 @@ struct MMTToolForDeviceTests {
         defer { monitor.stop() }
         monitor.updateHingeStatus(.closed)
 
-        let reconfigured = MMTToolForDevice.configDevice()
+        let reconfigured = MMTToolForDevice.configDevice(window: window)
         #expect(reconfigured.iphoneDuoFoldStatus == .closed)
         #expect(reconfigured.hingeStatus == .closed)
+        #expect(MMTToolForDeviceTool.share.iphoneDuoFoldStatus == .closed)
+        #expect(MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus == true)
     }
 
     @Test @MainActor func hingeTransitionsReportWindowSizeAndIgnoreRepeatedStates() {

@@ -54,19 +54,23 @@ public class MMTToolForDeviceModel {
 class MMTToolForDeviceTool: NSObject {
     static let share = MMTToolForDeviceTool()
     var deviceModel: MMTToolForDeviceModel?
+    var iphoneDuoFoldStatus: MMTToolForDeviceHingeStatus = .fullyOpen
+    var hasKnownIphoneDuoFoldStatus = false
 }
 
 /// Configures device information for the current platform.
 public class MMTToolForDevice {
     #if os(iOS)
 
-    /// Reads device details and, if a scene is provided, its screen size and interface orientation.
+    /// Reads device details and, if a scene or window is provided, its screen size and interface orientation.
     @MainActor
     @discardableResult
-    public class func configDevice(windowScene: UIWindowScene? = nil) -> MMTToolForDeviceModel {
+    public class func configDevice(windowScene: UIWindowScene? = nil, window: UIWindow? = nil) -> MMTToolForDeviceModel {
         let model = MMTToolForDeviceModel()
         let previousModel = MMTToolForDeviceTool.share.deviceModel
-        let previousStatus = previousModel?.iphoneDuoFoldStatus ?? .fullyOpen
+        let previousStatus = MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus
+            ? MMTToolForDeviceTool.share.iphoneDuoFoldStatus
+            : (previousModel?.iphoneDuoFoldStatus ?? .fullyOpen)
         let screenSize = windowScene?.screen.fixedCoordinateSpace.bounds.size
         let type = MMTToolForDeviceDevice.type()
         if let screenSize {
@@ -93,11 +97,16 @@ public class MMTToolForDevice {
             previousModel?.version == .iPhoneDuo ||
             previousModel?.version == .simulatorIphoneDuo
         model.iphoneDuoFoldStatus = isDuo || previousIsDuo ? previousStatus : .fullyOpen
+        if !isDuo && !previousIsDuo {
+            MMTToolForDeviceTool.share.iphoneDuoFoldStatus = .fullyOpen
+            MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus = false
+        }
         MMTToolForDeviceTool.share.deviceModel = model
         #if os(iOS)
         if isDuo || previousIsDuo {
-            for window in windowScene?.windows ?? [] {
-                let monitor = MMTToolForDeviceWindowSizeMonitorRegistry.ensureMonitor(for: window)
+            let windows = (window.map { [$0] } ?? []) + (windowScene?.windows ?? []).filter { $0 !== window }
+            for observedWindow in windows {
+                let monitor = MMTToolForDeviceWindowSizeMonitorRegistry.ensureMonitor(for: observedWindow)
                 if let monitorStatus = monitor.currentHingeStatus {
                     model.iphoneDuoFoldStatus = monitorStatus
                 }

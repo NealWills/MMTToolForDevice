@@ -270,6 +270,8 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         if let model = MMTToolForDeviceTool.share.deviceModel,
            model.version == .iPhoneDuo || model.version == .simulatorIphoneDuo {
             model.iphoneDuoFoldStatus = status
+            MMTToolForDeviceTool.share.iphoneDuoFoldStatus = status
+            MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus = true
         }
         guard let previous = previous else { return }
         let size = window.bounds.size
