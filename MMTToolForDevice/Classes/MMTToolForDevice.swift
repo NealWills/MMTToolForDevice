@@ -92,15 +92,18 @@ public class MMTToolForDevice {
         let previousIsDuo =
             previousModel?.version == .iPhoneDuo ||
             previousModel?.version == .simulatorIphoneDuo
-        let monitorStatus = windowScene?.windows.lazy
-            .compactMap { MMTToolForDeviceWindowSizeMonitorRegistry.monitor(for: $0)?.currentHingeStatus }
-            .first
-        if let monitorStatus {
-            model.iphoneDuoFoldStatus = isDuo || previousIsDuo ? monitorStatus : .fullyOpen
-        } else {
-            model.iphoneDuoFoldStatus = isDuo || previousIsDuo ? previousStatus : .fullyOpen
-        }
+        model.iphoneDuoFoldStatus = isDuo || previousIsDuo ? previousStatus : .fullyOpen
         MMTToolForDeviceTool.share.deviceModel = model
+        #if os(iOS)
+        if isDuo || previousIsDuo {
+            for window in windowScene?.windows ?? [] {
+                let monitor = MMTToolForDeviceWindowSizeMonitorRegistry.ensureMonitor(for: window)
+                if let monitorStatus = monitor.currentHingeStatus {
+                    model.iphoneDuoFoldStatus = monitorStatus
+                }
+            }
+        }
+        #endif
         return model
     }
 
