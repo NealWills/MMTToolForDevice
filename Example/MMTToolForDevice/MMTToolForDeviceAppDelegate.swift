@@ -93,6 +93,10 @@ class MMTToolForDeviceSceneDelegate: UIResponder, UIWindowSceneDelegate, MMTTool
         display(.hinge(from: from, to: to, size: size, rotate: rotate))
     }
 
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {
+        (window?.rootViewController as? MMTToolForDeviceViewController)?.displayInitialHingeStatus(status)
+    }
+
     private func display(_ event: MMTToolForDeviceViewController.WindowEvent) {
         (window?.rootViewController as? MMTToolForDeviceViewController)?.displayWindowEvent(event, from: .sceneDelegate)
     }

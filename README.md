@@ -219,6 +219,18 @@ window scene at dispatch, or `.unknown` without a scene or known orientation;
 it does not emit a rotation callback. Existing delegates can omit this
 callback. The Example's Live Window card shows the latest transition.
 
+Use the optional initial-status callback to receive UIKit's first known
+hinge state after monitoring starts:
+
+```swift
+func windowSizeMonitor(
+    _ monitor: MMTToolForDeviceWindowSizeMonitor,
+    didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus
+) {
+    // The shared device model and model.hingeStatus are already updated.
+}
+```
+
 Released delegates disappear automatically; no `deinit` removal or async capture
 of `self` is needed. Each event uses a snapshot, so a delegate removed during a
 callback may still receive that event, but not subsequent ones. Callback order

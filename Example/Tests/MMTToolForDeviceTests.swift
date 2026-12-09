@@ -450,6 +450,17 @@ struct MMTToolForDeviceTests {
         #expect(MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus == true)
     }
 
+    @Test @MainActor func lateDelegateReceivesKnownInitialDuoHingeStatus() {
+        let window = makeWindow()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start()
+        defer { monitor.stop() }
+        monitor.updateHingeStatus(.closed)
+
+        let lateRecorder = MMTToolForDeviceTestRecorder()
+        monitor.start(delegates: [lateRecorder])
+        #expect(lateRecorder.initialHingeStatuses == [.closed])
+    }
+
     @Test @MainActor func hingeTransitionsReportWindowSizeAndIgnoreRepeatedStates() {
         let window = makeWindow()
         let recorder = MMTToolForDeviceTestRecorder()
@@ -459,6 +470,7 @@ struct MMTToolForDeviceTests {
         monitor.updateHingeStatus(.closed)
         monitor.updateHingeStatus(.closed)
         #expect(recorder.hingeTransitions.isEmpty)
+        #expect(recorder.initialHingeStatuses == [.closed])
 
         let partiallyOpenSize = CGSize(width: 570, height: 640)
         window.bounds.size = partiallyOpenSize
@@ -933,6 +945,7 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
     var orientations: [MMTToolForDeviceWindowInterfaceOrientation] = []
     var rotationSizes: [CGSize] = []
     var rotationHingeStatuses: [MMTToolForDeviceHingeStatus] = []
+    var initialHingeStatuses: [MMTToolForDeviceHingeStatus] = []
     var onRotate: (() -> Void)?
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
@@ -945,6 +958,10 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         hingeTransitions.append(.init(from: from, to: to, size: size, rotate: rotate))
+    }
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {
+        initialHingeStatuses.append(status)
     }
     #endif
 }

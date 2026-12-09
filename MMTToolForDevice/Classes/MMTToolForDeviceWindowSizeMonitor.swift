@@ -70,6 +70,8 @@ public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus)
     /// Reports a hinge change with the window size and scene orientation sampled at dispatch.
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    /// Reports UIKit's first known hinge status without treating it as a transition.
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus)
     #endif
 }
 
@@ -77,6 +79,7 @@ public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
 public extension MMTToolForDeviceWindowSizeMonitorDelegate {
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {}
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {}
 }
 #endif
 
@@ -169,6 +172,11 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
     @discardableResult
     public func start(delegates: [MMTToolForDeviceWindowSizeMonitorDelegate] = []) -> MMTToolForDeviceWindowSizeMonitor {
         delegates.forEach(addDelegate)
+        #if os(iOS)
+        if isMonitoring, let hingeStatus {
+            delegates.forEach { $0.windowSizeMonitor(self, didObserveInitialHingeStatus: hingeStatus) }
+        }
+        #endif
         guard !isMonitoring else { return self }
         guard let window = window else {
             NSLog("MMTToolForDevice: Cannot monitor a window that has been released.")
@@ -273,7 +281,10 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
             MMTToolForDeviceTool.share.iphoneDuoFoldStatus = status
             MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus = true
         }
-        guard let previous = previous else { return }
+        guard let previous = previous else {
+            notifyDelegates { $0.windowSizeMonitor(self, didObserveInitialHingeStatus: status) }
+            return
+        }
         let size = window.bounds.size
         let rotate = MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene)
         notifyDelegates { $0.windowSizeMonitor(self, didChangeHingeFrom: previous, to: status, size: size, rotate: rotate) }

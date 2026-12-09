@@ -316,6 +316,17 @@ class MMTToolForDeviceViewController: UIViewController {
         displayInterfaceOrientation(model.interfaceOrientation)
     }
 
+    func displayInitialHingeStatus(_ status: MMTToolForDeviceHingeStatus) {
+        iphoneDuoFoldStatusLabel.text = "Fold status: \(title(for: status))"
+        let foldText = "Fold status: \(title(for: status))"
+        if let summary = deviceSummary.accessibilityLabel {
+            let lines = summary.components(separatedBy: "\n").map { line in
+                line.hasPrefix("Fold status:") ? foldText : line
+            }
+            deviceSummary.accessibilityLabel = lines.joined(separator: "\n")
+        }
+    }
+
     private func dimensions(_ size: CGSize) -> String {
         "\(formatPoints(size.width)) x \(formatPoints(size.height)) pt"
     }
