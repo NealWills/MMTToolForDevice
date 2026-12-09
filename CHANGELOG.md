@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.4 - 2026-12-09
+
+### Fixed
+
+- Preserve and synchronize iPhone Duo hinge state across device snapshots.
+- Report UIKit's first known hinge status through
+  `didObserveInitialHingeStatus`, including for delegates registered after the
+  monitor has already received the initial state.
+- Accept an exact `window` in `configDevice(windowScene:window:)` and ensure the
+  scene window is monitored before the initial device snapshot is displayed.
+
 ## 1.0.3 - 2026-12-09
 
 ### Fixed

@@ -43,7 +43,7 @@ Or declare it in your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "1.0.3")
+    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "1.0.4")
 ]
 ```
 
@@ -60,7 +60,7 @@ pod 'MMTToolForDevice'
 Newer tags can still be consumed directly from Git:
 
 ```ruby
-pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '1.0.3'
+pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '1.0.4'
 ```
 
 ## Usage
@@ -69,7 +69,7 @@ pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.g
 import MMTToolForDevice
 
 // SDK release version and capabilities (iOS)
-MMTToolForDeviceDevice.sdkVersion() // "1.0.3"
+MMTToolForDeviceDevice.sdkVersion() // "1.0.4"
 MMTToolForDeviceDevice.describe()
 
 // Raw hardware identifier, e.g. "iPhone16,1"
