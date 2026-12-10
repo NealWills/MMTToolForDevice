@@ -15,7 +15,7 @@ open class MMTToolForDeviceDevice {
     /// The SDK release version, not the device model or OS version.
     static public func sdkVersion() -> String {
         // Keep in sync with the podspec version when preparing a release.
-        return "1.0.4"
+        return "1.0.5"
     }
 
     /// A short description of what the SDK does.
@@ -288,6 +288,16 @@ open class MMTToolForDeviceDevice {
 
     static public func isPhone() -> Bool {
         return type() == .iPhone
+    }
+
+    static public func isPhoneDuo() -> Bool {
+        #if targetEnvironment(simulator)
+        return MMTToolForDeviceSimulatorDeviceVersion.isIphoneDuo(
+            modelIdentifier: ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+        )
+        #else
+        return version() == .iPhoneDuo
+        #endif
     }
 
     static public func isPod() -> Bool {

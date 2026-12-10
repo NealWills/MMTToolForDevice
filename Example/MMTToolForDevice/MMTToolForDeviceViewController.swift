@@ -39,6 +39,11 @@ class MMTToolForDeviceViewController: UIViewController {
     private let screenWidthLabel = UILabel()
     private let screenHeightLabel = UILabel()
     private let iphoneDuoFoldStatusLabel = UILabel()
+    private let isPhoneLabel = UILabel()
+    private let isPhoneDuoLabel = UILabel()
+    private let isPodLabel = UILabel()
+    private let isPadLabel = UILabel()
+    private let isMacLabel = UILabel()
     private let rotationLabel = UILabel()
     private let rotationCountLabel = UILabel()
     private let rotationHingeLabel: UILabel = {
@@ -84,7 +89,10 @@ class MMTToolForDeviceViewController: UIViewController {
         configure(screenWidthLabel, style: .headline, monospaced: true)
         configure(screenHeightLabel, style: .headline, monospaced: true)
         configure(iphoneDuoFoldStatusLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
-        for detailLabel in [versionLabel, typeLabel, simulatorVersionLabel] {
+        for detailLabel in [
+            versionLabel, typeLabel, simulatorVersionLabel,
+            isPhoneLabel, isPhoneDuoLabel, isPodLabel, isPadLabel, isMacLabel
+        ] {
             configure(detailLabel, style: .footnote, color: .secondaryLabel, monospaced: true)
             detailLabel.lineBreakMode = .byCharWrapping
         }
@@ -98,7 +106,12 @@ class MMTToolForDeviceViewController: UIViewController {
             iphoneDuoFoldStatusLabel,
             versionLabel,
             typeLabel,
-            simulatorVersionLabel
+            simulatorVersionLabel,
+            isPhoneLabel,
+            isPhoneDuoLabel,
+            isPodLabel,
+            isPadLabel,
+            isMacLabel
         ], spacing: 8, in: deviceSummary, background: .secondarySystemGroupedBackground)
         makeAccessible(deviceSummary, identifier: "deviceInfo")
 
@@ -308,11 +321,24 @@ class MMTToolForDeviceViewController: UIViewController {
         typeLabel.text = typeText
         simulatorVersionLabel.text = simulatorVersion
         simulatorVersionLabel.isHidden = simulatorVersion == nil
-        deviceSummary.accessibilityLabel = [
+        let classifications: [(UILabel, String, Bool?)] = [
+            (isPhoneLabel, "isPhone", model.isPhone),
+            (isPhoneDuoLabel, "isPhoneDuo", model.isPhoneDuo),
+            (isPodLabel, "isPod", model.isPod),
+            (isPadLabel, "isPad", model.isPad),
+            (isMacLabel, "isMac", model.isMac)
+        ]
+        let classificationTexts = classifications.map { label, name, value in
+            let text = "\(name): \(value.map { $0 ? "Yes" : "No" } ?? "Unknown")"
+            label.text = text
+            return text
+        }
+        let summaryLines = [
             deviceNameLabel.text, widthText, heightText, versionText, typeText, simulatorVersion,
             "Fold status: \(title(for: model.iphoneDuoFoldStatus))",
             "Simulator: \(simulator)"
-        ].compactMap { $0 }.joined(separator: "\n")
+        ].compactMap { $0 }
+        deviceSummary.accessibilityLabel = (summaryLines + classificationTexts).joined(separator: "\n")
         displayInterfaceOrientation(model.interfaceOrientation)
     }
 

@@ -31,6 +31,16 @@ public class MMTToolForDeviceModel {
     /// Whether the current device is running in the iOS Simulator.
     public internal(set) var isSimulator: Bool?
 
+    public internal(set) var isPhone: Bool?
+
+    public internal(set) var isPhoneDuo: Bool?
+
+    public internal(set) var isPod: Bool?
+
+    public internal(set) var isPad: Bool?
+
+    public internal(set) var isMac: Bool?
+
     /// The simulated device family, or `nil` outside the iOS Simulator.
     public internal(set) var simulatorFamily: MMTToolForDeviceSimulatorFamily?
 
@@ -93,6 +103,11 @@ public class MMTToolForDevice {
         let isDuo =
             model.version == .iPhoneDuo ||
             model.version == .simulatorIphoneDuo
+        model.isPhone = type == .iPhone || model.simulatorFamily == .iPhone
+        model.isPhoneDuo = isDuo
+        model.isPod = type == .iPod || model.simulatorFamily == .iPod
+        model.isPad = type == .iPad || model.simulatorFamily == .iPad
+        model.isMac = false
         let previousIsDuo =
             previousModel?.version == .iPhoneDuo ||
             previousModel?.version == .simulatorIphoneDuo
@@ -145,10 +160,16 @@ public class MMTToolForDevice {
         model.screenWidth = frame?.width
         model.screenHeight = frame?.height
         model.isSimulator = false
+        model.isPhone = false
+        model.isPhoneDuo = false
+        model.isPod = false
+        model.isPad = false
+        model.isMac = true
         model.type = identity.type
         model.version = identity.version
         model.iphoneDuoFoldStatus = .fullyOpen
         MMTToolForDeviceTool.share.deviceModel = model
+
         return model
     }
 

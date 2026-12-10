@@ -43,7 +43,7 @@ Or declare it in your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "1.0.4")
+    .package(url: "https://github.com/NealWills/MMTToolForDevice.git", from: "1.0.5")
 ]
 ```
 
@@ -60,7 +60,7 @@ pod 'MMTToolForDevice'
 Newer tags can still be consumed directly from Git:
 
 ```ruby
-pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '1.0.4'
+pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.git', :tag => '1.0.5'
 ```
 
 ## Usage
@@ -69,7 +69,7 @@ pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.g
 import MMTToolForDevice
 
 // SDK release version and capabilities (iOS)
-MMTToolForDeviceDevice.sdkVersion() // "1.0.4"
+MMTToolForDeviceDevice.sdkVersion() // "1.0.5"
 MMTToolForDeviceDevice.describe()
 
 // Raw hardware identifier, e.g. "iPhone16,1"
@@ -377,12 +377,15 @@ screen is supplied, plus the Mac family (`type`) and model (`version`) based on
 Unmapped models return `.unknown` for `version`; some older
 identifiers still provide a known family. See
 [Apple&#39;s model identifier reference](https://support.apple.com/en-us/102767).
+On macOS, `isMac` is `true` even for an unmapped model, while `isPhone`,
+`isPhoneDuo`, `isPod`, and `isPad` are all `false`.
 The CocoaPods spec still declares iOS only.
 
 ### Convenience helpers
 
 ```swift
 MMTToolForDeviceDevice.isPhone()          // true on iPhone
+MMTToolForDeviceDevice.isPhoneDuo()       // true on iPhone Duo hardware or simulator
 MMTToolForDeviceDevice.isPad()            // true on iPad
 MMTToolForDeviceDevice.isPod()            // true on iPod touch
 MMTToolForDeviceDevice.isSimulator()      // true on the Simulator
@@ -417,7 +420,8 @@ Unknown identifiers return `.unknown` / `.unknownSize` instead of crashing.
 To run the example project, clone the repository and run `pod install` from the
 `Example` directory first. Open `Example/MMTToolForDevice.xcworkspace` and run
 the `MMTToolForDevice-Example` scheme. The sample passes its window scene to
-`configDevice(windowScene:)` and displays the returned device information.
+`configDevice(windowScene:)` and displays the returned device information,
+including `isPhone`, `isPhoneDuo`, `isPod`, `isPad`, and `isMac`.
 
 ## Testing
 

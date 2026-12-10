@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5 - 2026-12-10
+
+### Added
+
+- Expose `isPhone`, `isPhoneDuo`, `isPod`, `isPad`, and `isMac` in configured
+  device snapshots and show them in the Example dashboard.
+- Add `MMTToolForDeviceDevice.isPhoneDuo()` for physical devices and simulators.
+
 ## 1.0.4 - 2026-12-09
 
 ### Fixed

@@ -421,6 +421,11 @@ struct MMTToolForDeviceTests {
         #expect(model.type == MMTToolForDeviceDevice.type())
         #expect(model.version == MMTToolForDeviceDevice.version())
         #expect(model.isSimulator == MMTToolForDeviceDevice.isSimulator())
+        #expect(model.isPhone == (model.type == .iPhone || model.simulatorFamily == .iPhone))
+        #expect(model.isPhoneDuo == (model.version == .iPhoneDuo || model.version == .simulatorIphoneDuo))
+        #expect(model.isPod == (model.type == .iPod || model.simulatorFamily == .iPod))
+        #expect(model.isPad == (model.type == .iPad || model.simulatorFamily == .iPad))
+        #expect(model.isMac == false)
         #expect(MMTToolForDeviceDevice.isPhone() == (model.type == .iPhone))
         #expect(MMTToolForDeviceDevice.isPad() == (model.type == .iPad))
         #expect(MMTToolForDeviceDevice.isPod() == (model.type == .iPod))
@@ -429,8 +434,11 @@ struct MMTToolForDeviceTests {
         #if targetEnvironment(simulator)
         #expect(model.type == .simulator)
         #expect(model.simulatorFamily != nil)
+        #expect(MMTToolForDeviceDevice.isPhoneDuo() ==
+                (ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4"))
         #else
         #expect(model.simulatorFamily == nil)
+        #expect(MMTToolForDeviceDevice.isPhoneDuo() == (model.version == .iPhoneDuo))
         #endif
     }
 
@@ -739,12 +747,22 @@ struct MMTToolForDeviceTests {
         let pointsFormat = FloatingPointFormatStyle<Double>.number.grouping(.never).precision(.fractionLength(0...3))
         let screenWidth = Double(try #require(model.screenWidth)).formatted(pointsFormat)
         let screenHeight = Double(try #require(model.screenHeight)).formatted(pointsFormat)
+        let isPhone = try #require(model.isPhone as Bool?)
+        let isPhoneDuo = try #require(model.isPhoneDuo as Bool?)
+        let isPod = try #require(model.isPod as Bool?)
+        let isPad = try #require(model.isPad as Bool?)
+        let isMac = try #require(model.isMac as Bool?)
         var expected = [
             "screenWidth: \(screenWidth) pt",
             "screenHeight: \(screenHeight) pt",
             "Fold status: Fully open",
             "Version: \(MMTToolForDeviceDevice.version().rawValue)",
-            "Type: \(MMTToolForDeviceDevice.type().rawValue)"
+            "Type: \(MMTToolForDeviceDevice.type().rawValue)",
+            "isPhone: \(isPhone ? "Yes" : "No")",
+            "isPhoneDuo: \(isPhoneDuo ? "Yes" : "No")",
+            "isPod: \(isPod ? "Yes" : "No")",
+            "isPad: \(isPad ? "Yes" : "No")",
+            "isMac: \(isMac ? "Yes" : "No")"
         ]
         #if targetEnvironment(simulator)
         let version = try #require(model.version)
@@ -879,6 +897,9 @@ struct MMTToolForDeviceTests {
         #expect(withoutScreen.screenWidth == nil && withoutScreen.screenHeight == nil)
         #expect(withoutScreen.type == identity.type && withoutScreen.version == identity.version)
         #expect(withoutScreen.isSimulator == false && withoutScreen.simulatorFamily == nil)
+        #expect(withoutScreen.isMac == true)
+        #expect(withoutScreen.isPhone == false && withoutScreen.isPhoneDuo == false)
+        #expect(withoutScreen.isPod == false && withoutScreen.isPad == false)
         #expect(withoutScreen.iphoneDuoFoldStatus == .full)
         #expect(withoutScreen.hingeStatus == .fullyOpen)
         let screen = try #require(NSScreen.main, "Screen configuration tests require a logged-in desktop session")

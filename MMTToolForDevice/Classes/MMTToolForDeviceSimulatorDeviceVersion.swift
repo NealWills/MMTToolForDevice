@@ -2,6 +2,10 @@
 import UIKit
 
 enum MMTToolForDeviceSimulatorDeviceVersion {
+    static func isIphoneDuo(modelIdentifier: String?) -> Bool {
+        modelIdentifier == "iPhone19,4"
+    }
+
     @MainActor
     static func current(screenSize: CGSize?) -> (family: MMTToolForDeviceSimulatorFamily, version: MMTToolForDeviceVersion) {
         let modelIdentifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
@@ -51,7 +55,7 @@ enum MMTToolForDeviceSimulatorDeviceVersion {
         let height = max(screenSize.width, screenSize.height)
         switch family {
         case .iPhone:
-            if modelIdentifier == "iPhone19,4" { return .simulatorIphoneDuo }
+            if isIphoneDuo(modelIdentifier: modelIdentifier) { return .simulatorIphoneDuo }
             switch (width, height) {
             case (320, 568): return .simulatorIphone4_0Inch
             case (375, 667): return .simulatorIphone4_7Inch
