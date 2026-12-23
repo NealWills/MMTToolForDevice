@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8 - 2026-12-23
+
+### Fixed
+
+- Fix the macOS SwiftPM resize lifecycle test: a window without an iOS scene
+  still sits on a macOS screen, so the reported full screen size is the
+  window's screen frame size, not `.zero`.
+
 ## 1.0.7 - 2026-12-23
 
 ### Added

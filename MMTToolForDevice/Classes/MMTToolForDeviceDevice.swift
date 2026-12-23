@@ -15,7 +15,7 @@ open class MMTToolForDeviceDevice {
     /// The SDK release version, not the device model or OS version.
     public static func sdkVersion() -> String {
         // Keep in sync with the podspec version when preparing a release.
-        return "1.0.7"
+        return "1.0.8"
     }
 
     /// A short description of what the SDK does.
