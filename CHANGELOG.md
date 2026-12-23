@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.7 - 2026-12-23
+
+### Added
+
+- Add a GitHub tag version badge to the README.
+- Expand unit tests covering screen state caching, screen change callbacks,
+  live model write-back and thread-safe model reads.
+
+### Fixed
+
+- Sync the Example Podfile.lock with the released podspec so CI
+  deployment-mode `pod install` passes.
+
 ## 1.0.6 - 2026-12-23
 
 ### Added
