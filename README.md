@@ -2,6 +2,7 @@
 
 # MMTToolForDevice
 
+[![GitHub tag](https://img.shields.io/github/v/tag/NealWills/MMTToolForDevice)](https://github.com/NealWills/MMTToolForDevice/tags)
 [![SDK Tests](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/NealWills/MMTToolForDevice/actions/workflows/tests.yml)
 [![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-orange.svg)](https://swift.org/package-manager/)
 [![Swift](https://img.shields.io/badge/Swift-5.5-orange.svg?style=flat)](https://swift.org)
