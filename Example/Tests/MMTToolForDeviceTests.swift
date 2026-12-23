@@ -93,8 +93,14 @@ struct MMTToolForDeviceTests {
         let expectedDevice = MMTToolForDeviceMacDeviceIdentity.current().version
         #endif
         #expect(recorder.events.allSatisfy { $0.deviceType == expectedDevice && $0.rotate == .unknown })
+        #if os(iOS)
         // A window without a scene reports .zero for the full screen size.
-        #expect(recorder.events.allSatisfy { $0.screenSize == .zero })
+        let expectedScreenSize = CGSize.zero
+        #else
+        // macOS reports the frame size of the screen the window sits on.
+        let expectedScreenSize = window.screen?.frame.size ?? .zero
+        #endif
+        #expect(recorder.events.allSatisfy { $0.screenSize == expectedScreenSize })
     }
 
     @Test @MainActor func windowsAreIndependentAndStoppingCancelsOnlyOnce() async throws {
