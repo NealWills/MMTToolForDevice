@@ -1,5 +1,5 @@
 PODS:
-  - MMTToolForDevice (1.0.8)
+  - MMTToolForDevice (1.0.9)
 
 DEPENDENCIES:
   - MMTToolForDevice (from `../`)
@@ -9,7 +9,7 @@ EXTERNAL SOURCES:
     :path: "../"
 
 SPEC CHECKSUMS:
-  MMTToolForDevice: 5f16f097406116db3688a6ccd691d811639e2769
+  MMTToolForDevice: 0265907ae456b6743509d89adf9648872e31c5ac
 
 PODFILE CHECKSUM: 46deaa9c8de3b7f5632b057819e321ef5656aa74
 

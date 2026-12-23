@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.9 - 2026-12-23
+
+### Breaking changes
+
+- Add a required `screenSize: CGSize` parameter to the rotation
+  (`didRotateFrom:to:size:screenSize:hingeStatus:`) and hinge
+  (`didChangeHingeFrom:to:size:screenSize:rotate:`) callbacks, matching the
+  resize callbacks: the full screen size, portrait-normalized on iOS, `.zero`
+  when the window has no scene. Update existing delegate implementations.
+- Move `sdkVersion()` and `describe()` from `MMTToolForDeviceDevice` to
+  `MMTToolForDevice`. They are now available on macOS too; no compatibility
+  aliases are provided.
+
 ## 1.0.8 - 2026-12-23
 
 ### Fixed
