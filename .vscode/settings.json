@@ -1,4 +1,12 @@
 {
     "sweetpad.build.xcodeWorkspacePath": "Example/MMTToolForDevice.xcworkspace",
-    "sweetpad.build.scheme": "MMTToolForDevice-Example"
+    "sweetpad.build.scheme": "MMTToolForDevice-Example",
+    "emeraldwalk.runonsave": {
+        "commands": [
+            {
+                "match": "\\.swift$",
+                "cmd": "/opt/homebrew/bin/swiftformat ${file}"
+            }
+        ]
+    }
 }

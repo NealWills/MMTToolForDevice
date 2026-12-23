@@ -1,0 +1,18 @@
+# SwiftFormat configuration for MMTToolForDevice
+
+--swiftversion 5.0
+--indent 4
+# Keep enum cases indented (Xcode style). Switch cases get indented too;
+# SwiftFormat uses one flag for both and cannot preserve aligned switch cases.
+--indentcase true
+# Match the project's #if style: directives at scope level, contents not extra-indented.
+--ifdef noindent
+--exclude Example/Pods,.build
+
+# Keep the existing code structure; only normalize whitespace and layout.
+--disable extensionAttributes
+--disable wrapIfStatementBodies
+--disable unusedArguments
+--disable redundantType
+--disable redundantVariable
+--disable docComments

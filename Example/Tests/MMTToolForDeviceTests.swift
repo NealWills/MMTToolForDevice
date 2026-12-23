@@ -1,12 +1,14 @@
 import Foundation
-import Testing
 @testable import MMTToolForDevice
+import Testing
 
 #if os(iOS)
 import UIKit
+
 private typealias MMTToolForDeviceTestWindow = UIWindow
 #elseif os(macOS)
 import AppKit
+
 private typealias MMTToolForDeviceTestWindow = NSWindow
 #endif
 
@@ -73,7 +75,7 @@ struct MMTToolForDeviceTests {
         resize(window, to: CGSize(width: 460, height: 640))
         #expect(recorder.phases == ["begin", "resize"])
         #expect(recorder.events.map(\.size) == [
-            CGSize(width: 420, height: 620), CGSize(width: 460, height: 640)
+            CGSize(width: 420, height: 620), CGSize(width: 460, height: 640),
         ])
         try await Task.sleep(nanoseconds: 150_000_000)
         #expect(recorder.phases == ["begin", "resize"], "Each resize must reset the 250 ms debounce")
@@ -271,7 +273,7 @@ struct MMTToolForDeviceTests {
         ("iPhone19,7", .iPhone18Pro_Max), ("iPhone19,4", .iPhoneDuo),
         ("iPad1,2", .iPad1), ("iPad11,1", .iPadMini5),
         ("iPad15,7", .iPad_A16), ("iPod9,1", .iPodTouch7Gen),
-        ("i386", .simulator), ("x86_64", .simulator), ("arm64", .simulator)
+        ("i386", .simulator), ("x86_64", .simulator), ("arm64", .simulator),
     ])
     func hardwareModelAliases(code: String, expected: MMTToolForDeviceVersion) {
         #expect(MMTToolForDeviceDevice.getVersion(code: code) == expected)
@@ -403,7 +405,7 @@ struct MMTToolForDeviceTests {
             (CGSize(width: 400, height: 844), UIUserInterfaceIdiom.phone),
             (CGSize(width: 390, height: 844), .pad),
             (CGSize(width: 820, height: 1180), .phone),
-            (CGSize(width: 390, height: 844), .unspecified)
+            (CGSize(width: 390, height: 844), .unspecified),
         ] {
             #expect(MMTToolForDeviceSimulatorDeviceVersion.resolve(screenSize: size, idiom: idiom) == .simulator)
         }
@@ -414,7 +416,7 @@ struct MMTToolForDeviceTests {
 
     @Test @MainActor func configurationWithoutSceneAndRuntimeHelpers() {
         let model = MMTToolForDevice.configDevice()
-        #expect(model.screenWidth == nil && model.screenHeight == nil)
+        #expect(model.screenSize == nil)
         #expect(model.interfaceOrientation == .unknown)
         #expect(model.iphoneDuoFoldStatus == .fullyOpen)
         #expect(model.hingeStatus == .full)
@@ -435,7 +437,7 @@ struct MMTToolForDeviceTests {
         #expect(model.type == .simulator)
         #expect(model.simulatorFamily != nil)
         #expect(MMTToolForDeviceDevice.isPhoneDuo() ==
-                (ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4"))
+            (ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4"))
         #else
         #expect(model.simulatorFamily == nil)
         #expect(MMTToolForDeviceDevice.isPhoneDuo() == (model.version == .iPhoneDuo))
@@ -496,7 +498,7 @@ struct MMTToolForDeviceTests {
         #expect(recorder.hingeTransitions == [
             .init(from: .closed, to: .partiallyOpen, size: partiallyOpenSize, rotate: .unknown),
             .init(from: .partiallyOpen, to: .fullyOpen, size: fullyOpenSize, rotate: .unknown),
-            .init(from: .fullyOpen, to: .closed, size: fullyOpenSize, rotate: .unknown)
+            .init(from: .fullyOpen, to: .closed, size: fullyOpenSize, rotate: .unknown),
         ])
         #expect(recorder.transitions.isEmpty)
     }
@@ -539,7 +541,7 @@ struct MMTToolForDeviceTests {
         #expect(first.transitions.isEmpty && first.orientations.isEmpty)
         let resizeCount = first.events.count
         for orientation: MMTToolForDeviceWindowInterfaceOrientation in [
-            .landscapeLeft, .landscapeLeft, .landscapeRight, .unknown, .landscapeRight
+            .landscapeLeft, .landscapeLeft, .landscapeRight, .unknown, .landscapeRight,
         ] {
             monitor.updateInterfaceOrientation(orientation)
         }
@@ -649,14 +651,14 @@ struct MMTToolForDeviceTests {
         monitor.updateInterfaceOrientation(.portrait)
         monitor.updateInterfaceOrientation(.landscapeLeft)
         switch interruption {
-        case "stop":
-            monitor.stop()
-            monitor.start()
-        case "suspend":
-            setActive(false)
-            setActive(true)
-        default:
-            coordinator.isCancelled = true
+            case "stop":
+                monitor.stop()
+                monitor.start()
+            case "suspend":
+                setActive(false)
+                setActive(true)
+            default:
+                coordinator.isCancelled = true
         }
         coordinator.complete()
         #expect(recorder.transitions.isEmpty)
@@ -675,7 +677,7 @@ struct MMTToolForDeviceTests {
         monitor.updateHingeStatus(.closed)
         monitor.updateHingeStatus(.partiallyOpen)
         #expect(recorder.hingeTransitions == [
-            .init(from: .closed, to: .partiallyOpen, size: window.bounds.size, rotate: orientation)
+            .init(from: .closed, to: .partiallyOpen, size: window.bounds.size, rotate: orientation),
         ])
         #expect(recorder.transitions.count == rotationCount)
     }
@@ -695,7 +697,7 @@ struct MMTToolForDeviceTests {
         }
         let mapping: [UIInterfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation] = [
             .portrait: .portrait, .portraitUpsideDown: .portraitUpsideDown,
-            .landscapeLeft: .landscapeLeft, .landscapeRight: .landscapeRight
+            .landscapeLeft: .landscapeLeft, .landscapeRight: .landscapeRight,
         ]
         return try #require(mapping[orientation])
     }
@@ -744,9 +746,9 @@ struct MMTToolForDeviceTests {
             return label.text
         }
         let model = MMTToolForDevice.configDevice(windowScene: scene)
-        let pointsFormat = FloatingPointFormatStyle<Double>.number.grouping(.never).precision(.fractionLength(0...3))
-        let screenWidth = Double(try #require(model.screenWidth)).formatted(pointsFormat)
-        let screenHeight = Double(try #require(model.screenHeight)).formatted(pointsFormat)
+        let pointsFormat = FloatingPointFormatStyle<Double>.number.grouping(.never).precision(.fractionLength(0 ... 3))
+        let screenWidth = try Double(#require(model.screenSize?.width)).formatted(pointsFormat)
+        let screenHeight = try Double(#require(model.screenSize?.height)).formatted(pointsFormat)
         let isPhone = try #require(model.isPhone as Bool?)
         let isPhoneDuo = try #require(model.isPhoneDuo as Bool?)
         let isPod = try #require(model.isPod as Bool?)
@@ -762,7 +764,7 @@ struct MMTToolForDeviceTests {
             "isPhoneDuo: \(isPhoneDuo ? "Yes" : "No")",
             "isPod: \(isPod ? "Yes" : "No")",
             "isPad: \(isPad ? "Yes" : "No")",
-            "isMac: \(isMac ? "Yes" : "No")"
+            "isMac: \(isMac ? "Yes" : "No")",
         ]
         #if targetEnvironment(simulator)
         let version = try #require(model.version)
@@ -783,8 +785,7 @@ struct MMTToolForDeviceTests {
         let window = UIWindow(windowScene: scene)
         let configured = MMTToolForDevice.configDevice(windowScene: scene)
         #expect(configured.interfaceOrientation == expected)
-        #expect(configured.screenWidth == scene.screen.fixedCoordinateSpace.bounds.width)
-        #expect(configured.screenHeight == scene.screen.fixedCoordinateSpace.bounds.height)
+        #expect(configured.screenSize == scene.screen.fixedCoordinateSpace.bounds.size)
         #if targetEnvironment(simulator)
         #expect(configured.isSimulator == true)
         let identifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
@@ -856,7 +857,7 @@ struct MMTToolForDeviceTests {
             try await waitUntil { recorder.transitions.count > count || requestError != nil }
             try #require(requestError == nil, "Geometry request failed: \(String(describing: requestError))")
             #expect(scene.effectiveGeometry.interfaceOrientation == orientation)
-            #expect(MMTToolForDevice.currentInterfaceOrientation(window: window) == (try expectedOrientation(scene)))
+            #expect(try MMTToolForDevice.currentInterfaceOrientation(window: window) == expectedOrientation(scene))
             #expect(recorder.rotationSizes.last == window.bounds.size)
         }
         #expect(recorder.transitions.count == 2)
@@ -869,7 +870,7 @@ struct MMTToolForDeviceTests {
         ("MacBookPro18,3", .macBookPro, .macBookPro14InchM1ProOrMax),
         ("MacBookPro18,4", .macBookPro, .macBookPro14InchM1ProOrMax),
         ("iMac21,1", .iMac, .iMac24InchM1), ("Macmini9,1", .macMini, .macMiniM1),
-        ("Mac13,2", .macStudio, .macStudioM1Ultra), ("Mac14,8", .macPro, .macPro2023)
+        ("Mac13,2", .macStudio, .macStudioM1Ultra), ("Mac14,8", .macPro, .macPro2023),
     ])
     func macModelAliases(identifier: String, family: MMTToolForDeviceType, version: MMTToolForDeviceVersion) {
         let result = MMTToolForDeviceMacDeviceIdentity.resolve(identifier)
@@ -894,7 +895,7 @@ struct MMTToolForDeviceTests {
         _ = NSApplication.shared
         let identity = MMTToolForDeviceMacDeviceIdentity.current()
         let withoutScreen = MMTToolForDevice.configDevice()
-        #expect(withoutScreen.screenWidth == nil && withoutScreen.screenHeight == nil)
+        #expect(withoutScreen.screenSize == nil)
         #expect(withoutScreen.type == identity.type && withoutScreen.version == identity.version)
         #expect(withoutScreen.isSimulator == false && withoutScreen.simulatorFamily == nil)
         #expect(withoutScreen.isMac == true)
@@ -904,7 +905,7 @@ struct MMTToolForDeviceTests {
         #expect(withoutScreen.hingeStatus == .fullyOpen)
         let screen = try #require(NSScreen.main, "Screen configuration tests require a logged-in desktop session")
         let withScreen = MMTToolForDevice.configDevice(screen: screen)
-        #expect(withScreen.screenWidth == screen.frame.width && withScreen.screenHeight == screen.frame.height)
+        #expect(withScreen.screenSize == screen.frame.size)
         #expect(withScreen !== withoutScreen)
         #expect(MMTToolForDeviceTool.share.deviceModel === withScreen)
     }
@@ -930,23 +931,30 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
         let deviceType: MMTToolForDeviceVersion
         let rotate: MMTToolForDeviceWindowInterfaceOrientation
     }
+
     var events: [Event] = []
-    var phases: [String] { events.map(\.phase) }
+    var phases: [String] {
+        events.map(\.phase)
+    }
+
     weak var lastMonitor: MMTToolForDeviceWindowSizeMonitor?
     var onBegin: (() -> Void)?
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         lastMonitor = monitor
         events.append(.init(phase: "begin", size: size, deviceType: deviceType, rotate: rotate))
         onBegin?()
     }
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         events.append(.init(phase: "resize", size: size, deviceType: deviceType, rotate: rotate))
     }
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         events.append(.init(phase: "end", size: size, deviceType: deviceType, rotate: rotate))
     }
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         events.append(.init(phase: "cancel", size: size, deviceType: deviceType, rotate: rotate))
     }
 
@@ -955,12 +963,14 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
         let from: MMTToolForDeviceWindowInterfaceOrientation
         let to: MMTToolForDeviceWindowInterfaceOrientation
     }
+
     struct HingeTransition: Equatable {
         let from: MMTToolForDeviceHingeStatus
         let to: MMTToolForDeviceHingeStatus
         let size: CGSize
         let rotate: MMTToolForDeviceWindowInterfaceOrientation
     }
+
     var hingeTransitions: [HingeTransition] = []
     var transitions: [Transition] = []
     var orientations: [MMTToolForDeviceWindowInterfaceOrientation] = []
@@ -997,16 +1007,19 @@ private final class MMTToolForDeviceTransitionOnlyRecorder: MMTToolForDeviceWind
         transitions.append(.init(from: from, to: to))
         sizes.append(size)
     }
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
 }
 
 @MainActor
 private final class MMTToolForDeviceTransitionController: UIViewController {
     var coordinator: UIViewControllerTransitionCoordinator?
-    override var transitionCoordinator: UIViewControllerTransitionCoordinator? { coordinator }
+    override var transitionCoordinator: UIViewControllerTransitionCoordinator? {
+        coordinator
+    }
 }
 
 @MainActor
@@ -1032,20 +1045,27 @@ private final class MMTToolForDeviceTestTransitionCoordinator: NSObject, UIViewC
     }
 
     func animate(alongsideTransition animation: ((UIViewControllerTransitionCoordinatorContext) -> Void)?,
-                 completion: ((UIViewControllerTransitionCoordinatorContext) -> Void)?) -> Bool {
+                 completion: ((UIViewControllerTransitionCoordinatorContext) -> Void)?) -> Bool
+    {
         animation?(self)
         if let completion { completions.append(completion) }
         return true
     }
 
     func animateAlongsideTransition(in view: UIView?, animation: ((UIViewControllerTransitionCoordinatorContext) -> Void)?,
-                                    completion: ((UIViewControllerTransitionCoordinatorContext) -> Void)?) -> Bool {
+                                    completion: ((UIViewControllerTransitionCoordinatorContext) -> Void)?) -> Bool
+    {
         animate(alongsideTransition: animation, completion: completion)
     }
 
     func notifyWhenInteractionEnds(_ handler: @escaping (UIViewControllerTransitionCoordinatorContext) -> Void) {}
     func notifyWhenInteractionChanges(_ handler: @escaping (UIViewControllerTransitionCoordinatorContext) -> Void) {}
-    func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? { nil }
-    func view(forKey key: UITransitionContextViewKey) -> UIView? { nil }
+    func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? {
+        nil
+    }
+
+    func view(forKey key: UITransitionContextViewKey) -> UIView? {
+        nil
+    }
 }
 #endif

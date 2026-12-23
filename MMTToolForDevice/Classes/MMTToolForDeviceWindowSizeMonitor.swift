@@ -7,8 +7,10 @@ import UIKit
 import AppKit
 #endif
 
-/// The interface orientation of a window scene, not the physical device orientation.
-/// macOS resize callbacks report `.unknown`.
+/**
+ The interface orientation of a window scene, not the physical device orientation.
+ macOS resize callbacks report `.unknown`.
+ */
 public enum MMTToolForDeviceWindowInterfaceOrientation: Equatable {
     case unknown
     case portrait
@@ -32,12 +34,12 @@ public enum MMTToolForDeviceWindowInterfaceOrientation: Equatable {
 
     private init(_ orientation: UIInterfaceOrientation) {
         switch orientation {
-        case .unknown: self = .unknown
-        case .portrait: self = .portrait
-        case .portraitUpsideDown: self = .portraitUpsideDown
-        case .landscapeLeft: self = .landscapeLeft
-        case .landscapeRight: self = .landscapeRight
-        @unknown default: self = .unknown
+            case .unknown: self = .unknown
+            case .portrait: self = .portrait
+            case .portraitUpsideDown: self = .portraitUpsideDown
+            case .landscapeLeft: self = .landscapeLeft
+            case .landscapeRight: self = .landscapeRight
+            @unknown default: self = .unknown
         }
     }
     #endif
@@ -55,15 +57,19 @@ public enum MMTToolForDeviceHingeStatus: Equatable {
     }
 }
 
-/// Inferred resize sessions, not native drag gestures. All sizes are in points.
-/// `deviceType` is the device version (including simulator categories), not its family.
-/// `rotate` is sampled from the monitored window's scene for each resize event.
+/**
+ Inferred resize sessions, not native drag gestures. All sizes are in points.
+ `screenSize` is the full screen size, portrait-normalized on iOS; `.zero` when the screen is unavailable.
+ `deviceType` is the device version (including simulator categories), not its family.
+ `rotate` is sampled from the monitored window's scene for each resize event.
+ Screen change callbacks are global, not tied to the monitored window.
+ */
 @MainActor
 public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
     #if os(iOS)
     /// Reports the completed rotation, latest window size, and hinge status.
     /// `hingeStatus` is `.fullyOpen` on non-Duo devices or before the first known hinge update.
@@ -72,6 +78,14 @@ public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation)
     /// Reports UIKit's first known hinge status without treating it as a transition.
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus)
+    /// Reports a main-screen brightness change. Screen events are global, not tied to a specific window.
+    func screenDidChangeBrightness(_ brightness: CGFloat)
+    /// Reports a display mode change with the portrait-normalized screen bounds and scale.
+    func screenDidChangeMode(bounds: CGRect, scale: CGFloat)
+    /// Reports a screen capture state change (recording, AirPlay mirroring).
+    func screenDidChangeCaptured(_ isCaptured: Bool)
+    /// Reports a reference display mode status change. Only delivered on iOS 16.0+.
+    func screenDidChangeReferenceDisplayModeStatus(_ status: MMTToolForDeviceReferenceDisplayModeStatus)
     #endif
 }
 
@@ -80,6 +94,10 @@ public extension MMTToolForDeviceWindowSizeMonitorDelegate {
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {}
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {}
+    func screenDidChangeBrightness(_ brightness: CGFloat) {}
+    func screenDidChangeMode(bounds: CGRect, scale: CGFloat) {}
+    func screenDidChangeCaptured(_ isCaptured: Bool) {}
+    func screenDidChangeReferenceDisplayModeStatus(_ status: MMTToolForDeviceReferenceDisplayModeStatus) {}
 }
 #endif
 
@@ -110,10 +128,19 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
     }
 
     private func notifyResizeDelegates(
-        _ action: (MMTToolForDeviceWindowSizeMonitorDelegate, MMTToolForDeviceVersion, MMTToolForDeviceWindowInterfaceOrientation) -> Void
+        _ action: (MMTToolForDeviceWindowSizeMonitorDelegate, CGSize, MMTToolForDeviceVersion, MMTToolForDeviceWindowInterfaceOrientation) -> Void
     ) {
         #if os(iOS)
         let scene = window?.windowScene
+        let screenSize: CGSize
+        if let fullScreenSize = scene?.screen.fixedCoordinateSpace.bounds.size {
+            screenSize = CGSize(
+                width: min(fullScreenSize.width, fullScreenSize.height),
+                height: max(fullScreenSize.width, fullScreenSize.height)
+            )
+        } else {
+            screenSize = .zero
+        }
         let deviceType: MMTToolForDeviceVersion
         if MMTToolForDeviceDevice.isSimulator() {
             deviceType = MMTToolForDeviceSimulatorDeviceVersion.current(
@@ -124,10 +151,11 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         }
         let rotate = MMTToolForDeviceWindowInterfaceOrientation(windowScene: scene)
         #else
+        let screenSize = window?.screen?.frame.size ?? .zero
         let deviceType = MMTToolForDeviceMacDeviceIdentity.current().version
         let rotate = MMTToolForDeviceWindowInterfaceOrientation.unknown
         #endif
-        notifyDelegates { action($0, deviceType, rotate) }
+        notifyDelegates { action($0, screenSize, deviceType, rotate) }
     }
 
     #if os(iOS)
@@ -276,7 +304,8 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         let previous = hingeStatus
         hingeStatus = status
         if let model = MMTToolForDeviceTool.share.deviceModel,
-           model.version == .iPhoneDuo || model.version == .simulatorIphoneDuo {
+           model.version == .iPhoneDuo || model.version == .simulatorIphoneDuo
+        {
             model.iphoneDuoFoldStatus = status
             MMTToolForDeviceTool.share.iphoneDuoFoldStatus = status
             MMTToolForDeviceTool.share.hasKnownIphoneDuoFoldStatus = true
@@ -299,6 +328,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         guard let window = observedWindow(), orientation != .unknown, orientation != interfaceOrientation else { return }
         let previous = pendingRotation?.from ?? interfaceOrientation
         interfaceOrientation = orientation
+        MMTToolForDeviceTool.share.deviceModel?.interfaceOrientation = orientation
         guard !isSuspended, previous != .unknown else { return }
         let id = UUID()
         pendingRotation = (id, previous, orientation)
@@ -319,7 +349,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
 
     private func completeRotation(id: UUID) {
         guard let rotation = pendingRotation, rotation.id == id,
-            let window = observedWindow(), !isSuspended else { return }
+              let window = observedWindow(), !isSuspended else { return }
         pendingRotation = nil
         guard rotation.from != rotation.to else { return }
         window.layoutIfNeeded()
@@ -349,6 +379,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         #endif
         guard size != currentSize else { return }
         currentSize = size
+        MMTToolForDeviceTool.share.deviceModel?.windowSize = size
         guard !isSuspended else { return }
 
         pendingEnd?.cancel()
@@ -358,9 +389,9 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
 
         if !isResizing {
             isResizing = true
-            notifyResizeDelegates { $0.windowSizeMonitor(self, didBeginResizing: size, deviceType: $1, rotate: $2) }
+            notifyResizeDelegates { $0.windowSizeMonitor(self, didBeginResizing: size, screenSize: $1, deviceType: $2, rotate: $3) }
         } else {
-            notifyResizeDelegates { $0.windowSizeMonitor(self, didResize: size, deviceType: $1, rotate: $2) }
+            notifyResizeDelegates { $0.windowSizeMonitor(self, didResize: size, screenSize: $1, deviceType: $2, rotate: $3) }
         }
     }
 
@@ -369,7 +400,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         pendingEnd = nil
         isResizing = false
         let size = currentSize
-        notifyResizeDelegates { $0.windowSizeMonitor(self, didEndResizing: size, deviceType: $1, rotate: $2) }
+        notifyResizeDelegates { $0.windowSizeMonitor(self, didEndResizing: size, screenSize: $1, deviceType: $2, rotate: $3) }
     }
 
     private func cancelResize() {
@@ -379,7 +410,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         isResizing = false
         guard window != nil else { return }
         let size = currentSize
-        notifyResizeDelegates { $0.windowSizeMonitor(self, didCancelResizing: size, deviceType: $1, rotate: $2) }
+        notifyResizeDelegates { $0.windowSizeMonitor(self, didCancelResizing: size, screenSize: $1, deviceType: $2, rotate: $3) }
     }
 }
 
@@ -404,12 +435,18 @@ enum MMTToolForDeviceWindowSizeMonitorRegistry {
             monitors[id] = monitor
         }
         monitor.start(delegates: [delegate])
+        #if os(iOS)
+        MMTToolForDeviceScreen.share.addDelegate(delegate)
+        #endif
     }
 
     static func removeDelegate(_ delegate: MMTToolForDeviceWindowSizeMonitorDelegate, window: MMTToolForDeviceWindow) {
         removeReleasedWindows()
         let monitor = monitors[ObjectIdentifier(window)]
         monitor?.removeDelegate(delegate)
+        #if os(iOS)
+        MMTToolForDeviceScreen.share.removeDelegate(delegate)
+        #endif
     }
 
     static func ensureMonitor(for window: MMTToolForDeviceWindow) -> MMTToolForDeviceWindowSizeMonitor {
@@ -455,11 +492,11 @@ private final class MMTToolForDeviceWindowSizeObservationView: UIView {
             addInteraction(UIHingeInteraction { [weak self] _, update in
                 guard let status = update.hinge?.status else { return }
                 switch status {
-                case .closed: self?.monitor?.updateHingeStatus(.closed)
-                case .partiallyOpen: self?.monitor?.updateHingeStatus(.partiallyOpen)
-                case .fullyOpen: self?.monitor?.updateHingeStatus(.fullyOpen)
-                case .unknown: break
-                @unknown default: break
+                    case .closed: self?.monitor?.updateHingeStatus(.closed)
+                    case .partiallyOpen: self?.monitor?.updateHingeStatus(.partiallyOpen)
+                    case .fullyOpen: self?.monitor?.updateHingeStatus(.fullyOpen)
+                    case .unknown: break
+                    @unknown default: break
                 }
             })
         }

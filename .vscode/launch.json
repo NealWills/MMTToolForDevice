@@ -1,0 +1,11 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "sweetpad-lldb",
+            "request": "launch",
+            "name": "SweetPad: Build and Run",
+            "xcodebuildArgs": ["IPHONEOS_DEPLOYMENT_TARGET=15.0"]
+        }
+    ]
+}

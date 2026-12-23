@@ -14,45 +14,136 @@ public enum MMTToolForDeviceSimulatorFamily: String {
     case unknown
 }
 
-/// Device information collected by `MMTToolForDevice`.
+/**
+ Device information collected by `MMTToolForDevice`.
+ The shared model stays up to date: screen, window size, orientation and hinge
+ changes are written back as they happen, not only at configuration time.
+ */
 public class MMTToolForDeviceModel {
+    // Properties are written on the main actor and read from any thread,
+    // so all access goes through one serial queue per model instance.
+    private let stateQueue = DispatchQueue(label: "MMTToolForDeviceModel.state")
 
-    /// Full-screen width in points, when a screen or window scene is provided.
-    public internal(set) var screenWidth: CGFloat?
-
-    /// Full-screen height in points, when a screen or window scene is provided.
-    public internal(set) var screenHeight: CGFloat?
+    private var screenSizeStorage: CGSize?
+    private var windowSizeStorage: CGSize?
+    private var isSimulatorStorage: Bool?
+    private var isPhoneStorage: Bool?
+    private var isPhoneDuoStorage: Bool?
+    private var isPodStorage: Bool?
+    private var isPadStorage: Bool?
+    private var isMacStorage: Bool?
+    private var simulatorFamilyStorage: MMTToolForDeviceSimulatorFamily?
+    private var typeStorage: MMTToolForDeviceType?
+    private var versionStorage: MMTToolForDeviceVersion?
+    private var iphoneDuoFoldStatusStorage: MMTToolForDeviceHingeStatus = .fullyOpen
 
     #if os(iOS)
-    /// The scene's interface orientation at configuration time, or `.unknown` if unavailable.
-    public internal(set) var interfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation = .unknown
+    private var screenScaleStorage: CGFloat?
+    private var brightnessStorage: CGFloat?
+    private var isCapturedStorage: Bool?
+    private var referenceDisplayModeStatusStorage: MMTToolForDeviceReferenceDisplayModeStatus?
+    private var interfaceOrientationStorage: MMTToolForDeviceWindowInterfaceOrientation = .unknown
+    #endif
+
+    /// Full-screen size in points, portrait-normalized, when a screen or window scene is provided.
+    public internal(set) var screenSize: CGSize? {
+        get { stateQueue.sync { screenSizeStorage } }
+        set { stateQueue.sync { screenSizeStorage = newValue } }
+    }
+
+    /// Window size in points as reported by the window, when a window is provided.
+    public internal(set) var windowSize: CGSize? {
+        get { stateQueue.sync { windowSizeStorage } }
+        set { stateQueue.sync { windowSizeStorage = newValue } }
+    }
+
+    #if os(iOS)
+    /// The screen's rendering scale, when a window scene is provided.
+    public internal(set) var screenScale: CGFloat? {
+        get { stateQueue.sync { screenScaleStorage } }
+        set { stateQueue.sync { screenScaleStorage = newValue } }
+    }
+
+    /// The screen brightness, kept up to date by screen notifications; nil without a window scene.
+    public internal(set) var brightness: CGFloat? {
+        get { stateQueue.sync { brightnessStorage } }
+        set { stateQueue.sync { brightnessStorage = newValue } }
+    }
+
+    /// Whether the screen is being captured, kept up to date by screen notifications; nil without a window scene.
+    public internal(set) var isCaptured: Bool? {
+        get { stateQueue.sync { isCapturedStorage } }
+        set { stateQueue.sync { isCapturedStorage = newValue } }
+    }
+
+    /// The reference display mode status, kept up to date on iOS 16.0+; nil below iOS 16.0 or without a window scene.
+    public internal(set) var referenceDisplayModeStatus: MMTToolForDeviceReferenceDisplayModeStatus? {
+        get { stateQueue.sync { referenceDisplayModeStatusStorage } }
+        set { stateQueue.sync { referenceDisplayModeStatusStorage = newValue } }
+    }
+
+    /// The scene's interface orientation, kept up to date while monitored; `.unknown` if unavailable.
+    public internal(set) var interfaceOrientation: MMTToolForDeviceWindowInterfaceOrientation {
+        get { stateQueue.sync { interfaceOrientationStorage } }
+        set { stateQueue.sync { interfaceOrientationStorage = newValue } }
+    }
     #endif
 
     /// Whether the current device is running in the iOS Simulator.
-    public internal(set) var isSimulator: Bool?
+    public internal(set) var isSimulator: Bool? {
+        get { stateQueue.sync { isSimulatorStorage } }
+        set { stateQueue.sync { isSimulatorStorage = newValue } }
+    }
 
-    public internal(set) var isPhone: Bool?
+    public internal(set) var isPhone: Bool? {
+        get { stateQueue.sync { isPhoneStorage } }
+        set { stateQueue.sync { isPhoneStorage = newValue } }
+    }
 
-    public internal(set) var isPhoneDuo: Bool?
+    public internal(set) var isPhoneDuo: Bool? {
+        get { stateQueue.sync { isPhoneDuoStorage } }
+        set { stateQueue.sync { isPhoneDuoStorage = newValue } }
+    }
 
-    public internal(set) var isPod: Bool?
+    public internal(set) var isPod: Bool? {
+        get { stateQueue.sync { isPodStorage } }
+        set { stateQueue.sync { isPodStorage = newValue } }
+    }
 
-    public internal(set) var isPad: Bool?
+    public internal(set) var isPad: Bool? {
+        get { stateQueue.sync { isPadStorage } }
+        set { stateQueue.sync { isPadStorage = newValue } }
+    }
 
-    public internal(set) var isMac: Bool?
+    public internal(set) var isMac: Bool? {
+        get { stateQueue.sync { isMacStorage } }
+        set { stateQueue.sync { isMacStorage = newValue } }
+    }
 
     /// The simulated device family, or `nil` outside the iOS Simulator.
-    public internal(set) var simulatorFamily: MMTToolForDeviceSimulatorFamily?
+    public internal(set) var simulatorFamily: MMTToolForDeviceSimulatorFamily? {
+        get { stateQueue.sync { simulatorFamilyStorage } }
+        set { stateQueue.sync { simulatorFamilyStorage = newValue } }
+    }
 
     /// The device family, such as iPhone, iPad, or MacBook Pro.
-    public internal(set) var type: MMTToolForDeviceType?
+    public internal(set) var type: MMTToolForDeviceType? {
+        get { stateQueue.sync { typeStorage } }
+        set { stateQueue.sync { typeStorage = newValue } }
+    }
 
     /// The specific device model, or `.unknown` when it is not recognized.
-    public internal(set) var version: MMTToolForDeviceVersion?
+    public internal(set) var version: MMTToolForDeviceVersion? {
+        get { stateQueue.sync { versionStorage } }
+        set { stateQueue.sync { versionStorage = newValue } }
+    }
 
     /// The iPhone Duo fold state. It defaults to `.fullyOpen` for the initial snapshot,
     /// including all non-Duo devices.
-    public internal(set) var iphoneDuoFoldStatus: MMTToolForDeviceHingeStatus = .fullyOpen
+    public internal(set) var iphoneDuoFoldStatus: MMTToolForDeviceHingeStatus {
+        get { stateQueue.sync { iphoneDuoFoldStatusStorage } }
+        set { stateQueue.sync { iphoneDuoFoldStatusStorage = newValue } }
+    }
 
     /// The hinge status used by the window monitor callbacks.
     public var hingeStatus: MMTToolForDeviceHingeStatus {
@@ -61,6 +152,7 @@ public class MMTToolForDeviceModel {
 }
 
 // MARK: - Shared device model
+
 class MMTToolForDeviceTool: NSObject {
     static let share = MMTToolForDeviceTool()
     var deviceModel: MMTToolForDeviceModel?
@@ -72,7 +164,7 @@ class MMTToolForDeviceTool: NSObject {
 public class MMTToolForDevice {
     #if os(iOS)
 
-    /// Reads device details and, if a scene or window is provided, its screen size and interface orientation.
+    /// Reads device details and, when provided, the scene's screen values, window size and interface orientation.
     @MainActor
     @discardableResult
     public class func configDevice(windowScene: UIWindowScene? = nil, window: UIWindow? = nil) -> MMTToolForDeviceModel {
@@ -83,13 +175,13 @@ public class MMTToolForDevice {
             : (previousModel?.iphoneDuoFoldStatus ?? .fullyOpen)
         let screenSize = windowScene?.screen.fixedCoordinateSpace.bounds.size
         let type = MMTToolForDeviceDevice.type()
-        if let screenSize {
-            model.screenWidth = min(screenSize.width, screenSize.height)
-            model.screenHeight = max(screenSize.width, screenSize.height)
-        } else {
-            model.screenWidth = nil
-            model.screenHeight = nil
-        }
+        MMTToolForDeviceScreen.configScreen(screen: windowScene?.screen)
+        model.screenSize = MMTToolForDeviceScreen.share.bounds?.size
+        model.screenScale = MMTToolForDeviceScreen.share.scale
+        model.brightness = MMTToolForDeviceScreen.share.brightness
+        model.isCaptured = MMTToolForDeviceScreen.share.isCaptured
+        model.referenceDisplayModeStatus = MMTToolForDeviceScreen.share.referenceDisplayModeStatus
+        model.windowSize = window?.bounds.size
         model.interfaceOrientation = MMTToolForDeviceWindowInterfaceOrientation(windowScene: windowScene)
         model.isSimulator = type == .simulator
         model.type = type
@@ -157,8 +249,7 @@ public class MMTToolForDevice {
         let model = MMTToolForDeviceModel()
         let frame = screen?.frame
         let identity = MMTToolForDeviceMacDeviceIdentity.current()
-        model.screenWidth = frame?.width
-        model.screenHeight = frame?.height
+        model.screenSize = frame?.size
         model.isSimulator = false
         model.isPhone = false
         model.isPhoneDuo = false
