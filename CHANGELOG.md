@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.10 - 2026-12-23
+
+### Updated
+
+- Bump the SwiftPM tools version from 5.5 to 5.7, silencing the
+  `spm.old-tools-version` warning. Resolving the package now requires a
+  Swift 5.7+ toolchain (Xcode 14+); deployment targets and the Swift 5
+  language mode are unchanged.
+
 ## 1.0.9 - 2026-12-23
 
 ### Breaking changes
