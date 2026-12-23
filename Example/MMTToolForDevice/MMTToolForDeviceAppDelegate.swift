@@ -70,11 +70,11 @@ class MMTToolForDeviceSceneDelegate: UIResponder, UIWindowSceneDelegate, MMTTool
         display(.resize(phase: "Cancelled", size: size, deviceType: deviceType, rotate: rotate))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, screenSize: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
         display(.rotation(from: from, to: to, size: size, hingeStatus: hingeStatus))
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, screenSize: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         display(.hinge(from: from, to: to, size: size, rotate: rotate))
     }
 

@@ -71,11 +71,11 @@ public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation)
     #if os(iOS)
-    /// Reports the completed rotation, latest window size, and hinge status.
+    /// Reports the completed rotation, latest window size, full screen size, and hinge status.
     /// `hingeStatus` is `.fullyOpen` on non-Duo devices or before the first known hinge update.
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus)
-    /// Reports a hinge change with the window size and scene orientation sampled at dispatch.
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation)
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, screenSize: CGSize, hingeStatus: MMTToolForDeviceHingeStatus)
+    /// Reports a hinge change with the window size, full screen size and scene orientation sampled at dispatch.
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, screenSize: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation)
     /// Reports UIKit's first known hinge status without treating it as a transition.
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus)
     /// Reports a main-screen brightness change. Screen events are global, not tied to a specific window.
@@ -91,8 +91,8 @@ public protocol MMTToolForDeviceWindowSizeMonitorDelegate: AnyObject {
 
 #if os(iOS)
 public extension MMTToolForDeviceWindowSizeMonitorDelegate {
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {}
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, screenSize: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {}
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, screenSize: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {}
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {}
     func screenDidChangeBrightness(_ brightness: CGFloat) {}
     func screenDidChangeMode(bounds: CGRect, scale: CGFloat) {}
@@ -132,15 +132,7 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
     ) {
         #if os(iOS)
         let scene = window?.windowScene
-        let screenSize: CGSize
-        if let fullScreenSize = scene?.screen.fixedCoordinateSpace.bounds.size {
-            screenSize = CGSize(
-                width: min(fullScreenSize.width, fullScreenSize.height),
-                height: max(fullScreenSize.width, fullScreenSize.height)
-            )
-        } else {
-            screenSize = .zero
-        }
+        let screenSize = currentScreenSize
         let deviceType: MMTToolForDeviceVersion
         if MMTToolForDeviceDevice.isSimulator() {
             deviceType = MMTToolForDeviceSimulatorDeviceVersion.current(
@@ -168,6 +160,14 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
     private var hingeStatus: MMTToolForDeviceHingeStatus?
     var currentHingeStatus: MMTToolForDeviceHingeStatus? {
         hingeStatus
+    }
+
+    private var currentScreenSize: CGSize {
+        guard let fullScreenSize = window?.windowScene?.screen.fixedCoordinateSpace.bounds.size else { return .zero }
+        return CGSize(
+            width: min(fullScreenSize.width, fullScreenSize.height),
+            height: max(fullScreenSize.width, fullScreenSize.height)
+        )
     }
 
     public init(window: UIWindow) {
@@ -315,8 +315,9 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
             return
         }
         let size = window.bounds.size
+        let screenSize = currentScreenSize
         let rotate = MMTToolForDeviceWindowInterfaceOrientation(windowScene: window.windowScene)
-        notifyDelegates { $0.windowSizeMonitor(self, didChangeHingeFrom: previous, to: status, size: size, rotate: rotate) }
+        notifyDelegates { $0.windowSizeMonitor(self, didChangeHingeFrom: previous, to: status, size: size, screenSize: screenSize, rotate: rotate) }
     }
 
     fileprivate func sampleInterfaceOrientation() {
@@ -354,9 +355,10 @@ public final class MMTToolForDeviceWindowSizeMonitor: NSObject {
         guard rotation.from != rotation.to else { return }
         window.layoutIfNeeded()
         let size = window.bounds.size
+        let screenSize = currentScreenSize
         let hingeStatus = self.hingeStatus ?? .fullyOpen
         notifyDelegates {
-            $0.windowSizeMonitor(self, didRotateFrom: rotation.from, to: rotation.to, size: size, hingeStatus: hingeStatus)
+            $0.windowSizeMonitor(self, didRotateFrom: rotation.from, to: rotation.to, size: size, screenSize: screenSize, hingeStatus: hingeStatus)
         }
     }
     #endif

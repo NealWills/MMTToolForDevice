@@ -504,9 +504,9 @@ struct MMTToolForDeviceTests {
         monitor.start()
         monitor.updateHingeStatus(.partiallyOpen)
         #expect(recorder.hingeTransitions == [
-            .init(from: .closed, to: .partiallyOpen, size: partiallyOpenSize, rotate: .unknown),
-            .init(from: .partiallyOpen, to: .fullyOpen, size: fullyOpenSize, rotate: .unknown),
-            .init(from: .fullyOpen, to: .closed, size: fullyOpenSize, rotate: .unknown),
+            .init(from: .closed, to: .partiallyOpen, size: partiallyOpenSize, screenSize: .zero, rotate: .unknown),
+            .init(from: .partiallyOpen, to: .fullyOpen, size: fullyOpenSize, screenSize: .zero, rotate: .unknown),
+            .init(from: .fullyOpen, to: .closed, size: fullyOpenSize, screenSize: .zero, rotate: .unknown),
         ])
         #expect(recorder.transitions.isEmpty)
     }
@@ -643,6 +643,7 @@ struct MMTToolForDeviceTests {
         coordinator.complete()
         #expect(recorder.transitions == [.init(from: .portrait, to: .landscapeRight)])
         #expect(recorder.rotationSizes == [CGSize(width: 720, height: 360)])
+        #expect(recorder.rotationScreenSizes == [.zero])
         #expect(recorder.rotationHingeStatuses == [.partiallyOpen])
     }
 
@@ -838,12 +839,17 @@ struct MMTToolForDeviceTests {
         let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [recorder])
         defer { monitor.stop() }
         let orientation = try expectedOrientation(scene)
+        let fullScreenSize = scene.screen.fixedCoordinateSpace.bounds.size
+        let expectedScreenSize = CGSize(
+            width: min(fullScreenSize.width, fullScreenSize.height),
+            height: max(fullScreenSize.width, fullScreenSize.height)
+        )
         monitor.updateInterfaceOrientation(orientation == .portrait ? .landscapeLeft : .portrait)
         let rotationCount = recorder.transitions.count
         monitor.updateHingeStatus(.closed)
         monitor.updateHingeStatus(.partiallyOpen)
         #expect(recorder.hingeTransitions == [
-            .init(from: .closed, to: .partiallyOpen, size: window.bounds.size, rotate: orientation),
+            .init(from: .closed, to: .partiallyOpen, size: window.bounds.size, screenSize: expectedScreenSize, rotate: orientation),
         ])
         #expect(recorder.transitions.count == rotationCount)
     }
@@ -1140,6 +1146,7 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
         let from: MMTToolForDeviceHingeStatus
         let to: MMTToolForDeviceHingeStatus
         let size: CGSize
+        let screenSize: CGSize
         let rotate: MMTToolForDeviceWindowInterfaceOrientation
     }
 
@@ -1147,20 +1154,22 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
     var transitions: [Transition] = []
     var orientations: [MMTToolForDeviceWindowInterfaceOrientation] = []
     var rotationSizes: [CGSize] = []
+    var rotationScreenSizes: [CGSize] = []
     var rotationHingeStatuses: [MMTToolForDeviceHingeStatus] = []
     var initialHingeStatuses: [MMTToolForDeviceHingeStatus] = []
     var onRotate: (() -> Void)?
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, screenSize: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
         orientations.append(to)
         transitions.append(.init(from: from, to: to))
         rotationSizes.append(size)
+        rotationScreenSizes.append(screenSize)
         rotationHingeStatuses.append(hingeStatus)
         onRotate?()
     }
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
-        hingeTransitions.append(.init(from: from, to: to, size: size, rotate: rotate))
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didChangeHingeFrom from: MMTToolForDeviceHingeStatus, to: MMTToolForDeviceHingeStatus, size: CGSize, screenSize: CGSize, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
+        hingeTransitions.append(.init(from: from, to: to, size: size, screenSize: screenSize, rotate: rotate))
     }
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {
@@ -1201,7 +1210,7 @@ private final class MMTToolForDeviceTransitionOnlyRecorder: MMTToolForDeviceWind
     var transitions: [MMTToolForDeviceTestRecorder.Transition] = []
     var sizes: [CGSize] = []
 
-    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
+    func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation, to: MMTToolForDeviceWindowInterfaceOrientation, size: CGSize, screenSize: CGSize, hingeStatus: MMTToolForDeviceHingeStatus) {
         transitions.append(.init(from: from, to: to))
         sizes.append(size)
     }

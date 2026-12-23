@@ -162,6 +162,17 @@ class MMTToolForDeviceTool: NSObject {
 
 /// Configures device information for the current platform.
 public class MMTToolForDevice {
+    /// The SDK release version, not the device model or OS version.
+    public class func sdkVersion() -> String {
+        // Keep in sync with the podspec version when preparing a release.
+        return "1.0.8"
+    }
+
+    /// A short description of what the SDK does.
+    public class func describe() -> String {
+        return "MMTToolForDevice identifies iOS devices and monitors window size and interface orientation."
+    }
+
     #if os(iOS)
 
     /// Reads device details and, when provided, the scene's screen values, window size and interface orientation.

@@ -74,8 +74,8 @@ pod 'MMTToolForDevice', :git => 'https://github.com/NealWills/MMTToolForDevice.g
 import MMTToolForDevice
 
 // SDK release version and capabilities (iOS)
-MMTToolForDeviceDevice.sdkVersion() // "1.0.8"
-MMTToolForDeviceDevice.describe()
+MMTToolForDevice.sdkVersion() // "1.0.8"
+MMTToolForDevice.describe()
 
 // Raw hardware identifier, e.g. "iPhone16,1"
 MMTToolForDeviceDevice.getDeviceCode()
@@ -173,9 +173,10 @@ func windowSizeMonitor(
     didRotateFrom from: MMTToolForDeviceWindowInterfaceOrientation,
     to: MMTToolForDeviceWindowInterfaceOrientation,
     size: CGSize,
+    screenSize: CGSize,
     hingeStatus: MMTToolForDeviceHingeStatus
 ) {
-    // Use the completed rotation's direction and window size in points.
+    // Use the completed rotation's direction, window size and full screen size in points.
 }
 ```
 
@@ -184,6 +185,8 @@ This single callback has a default empty implementation and replaces both
 coordinator is active, the monitor waits for its completion before reading
 `window.bounds.size`; otherwise it reads the size after laying out the window.
 `size` is not the fixed screen size or the last cached resize sample.
+`screenSize` is the full screen size, portrait-normalized, or `.zero` when the
+window has no scene.
 `hingeStatus` is the latest known hinge state when the rotation completes.
 Non-iPhone-Duo devices report `.fullyOpen`; iPhone Duo also temporarily reports
 `.fullyOpen` until its first known hinge update (or if hinge data is unavailable).
@@ -224,9 +227,10 @@ func windowSizeMonitor(
     didChangeHingeFrom from: MMTToolForDeviceHingeStatus,
     to: MMTToolForDeviceHingeStatus,
     size: CGSize,
+    screenSize: CGSize,
     rotate: MMTToolForDeviceWindowInterfaceOrientation
 ) {
-    // Use the hinge transition and the window size at the time of the update.
+    // Use the hinge transition, window size and full screen size at the time of the update.
 }
 ```
 
@@ -235,7 +239,8 @@ iOS 27.1+). It reports transitions between `.closed`, `.partiallyOpen`, and
 `.fullyOpen`. The first known status establishes a baseline; unknown statuses,
 unavailable hinge data, and repeated statuses don't emit events. `size` is the
 current `window.bounds.size` in points, not the eventual size after a resize
-animation. Hinge updates use the window's UIKit view hierarchy and are
+animation. `screenSize` is the full screen size, portrait-normalized, or `.zero`
+without a scene. Hinge updates use the window's UIKit view hierarchy and are
 independent of resize and rotation events. `rotate` is sampled directly from the
 window scene at dispatch, or `.unknown` without a scene or known orientation;
 it does not emit a rotation callback. Existing delegates can omit this
