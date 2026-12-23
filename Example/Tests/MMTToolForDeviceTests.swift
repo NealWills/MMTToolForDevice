@@ -93,6 +93,8 @@ struct MMTToolForDeviceTests {
         let expectedDevice = MMTToolForDeviceMacDeviceIdentity.current().version
         #endif
         #expect(recorder.events.allSatisfy { $0.deviceType == expectedDevice && $0.rotate == .unknown })
+        // A window without a scene reports .zero for the full screen size.
+        #expect(recorder.events.allSatisfy { $0.screenSize == .zero })
     }
 
     @Test @MainActor func windowsAreIndependentAndStoppingCancelsOnlyOnce() async throws {
@@ -664,6 +666,164 @@ struct MMTToolForDeviceTests {
         #expect(recorder.transitions.isEmpty)
     }
 
+    @Test @MainActor func screenConfigurationCachesAndClearsPortraitNormalizedValues() {
+        let screen = UIScreen.main
+        MMTToolForDeviceScreen.configScreen(screen: screen)
+        let size = screen.bounds.size
+        #expect(MMTToolForDeviceScreen.share.screen === screen)
+        #expect(MMTToolForDeviceScreen.share.bounds == CGRect(
+            x: 0, y: 0, width: min(size.width, size.height), height: max(size.width, size.height)
+        ))
+        #expect(MMTToolForDeviceScreen.share.scale == screen.scale)
+        #expect(MMTToolForDeviceScreen.share.brightness == screen.brightness)
+        #expect(MMTToolForDeviceScreen.share.isCaptured == screen.isCaptured)
+        if #available(iOS 16.0, *) {
+            #expect(MMTToolForDeviceScreen.share.referenceDisplayModeStatus ==
+                MMTToolForDeviceReferenceDisplayModeStatus(screen.referenceDisplayModeStatus))
+        } else {
+            #expect(MMTToolForDeviceScreen.share.referenceDisplayModeStatus == nil)
+        }
+
+        MMTToolForDeviceScreen.configScreen(screen: nil)
+        #expect(MMTToolForDeviceScreen.share.screen == nil)
+        #expect(MMTToolForDeviceScreen.share.bounds == nil)
+        #expect(MMTToolForDeviceScreen.share.scale == nil)
+        #expect(MMTToolForDeviceScreen.share.brightness == nil)
+        #expect(MMTToolForDeviceScreen.share.isCaptured == nil)
+        #expect(MMTToolForDeviceScreen.share.referenceDisplayModeStatus == nil)
+    }
+
+    @Test @MainActor func screenNotificationsUpdateCacheModelAndDelegates() {
+        let model = MMTToolForDevice.configDevice()
+        let screen = UIScreen.main
+        MMTToolForDeviceScreen.configScreen(screen: screen)
+        defer { MMTToolForDeviceScreen.configScreen(screen: nil) }
+        let recorder = MMTToolForDeviceTestRecorder()
+        MMTToolForDeviceScreen.share.addDelegate(recorder)
+        defer { MMTToolForDeviceScreen.share.removeDelegate(recorder) }
+        let center = NotificationCenter.default
+
+        center.post(name: UIScreen.brightnessDidChangeNotification, object: screen)
+        #expect(MMTToolForDeviceScreen.share.brightness == screen.brightness)
+        #expect(model.brightness == screen.brightness)
+        #expect(recorder.brightnesses == [screen.brightness])
+
+        center.post(name: UIScreen.modeDidChangeNotification, object: screen)
+        let size = screen.bounds.size
+        let expectedBounds = CGRect(x: 0, y: 0, width: min(size.width, size.height), height: max(size.width, size.height))
+        #expect(MMTToolForDeviceScreen.share.bounds == expectedBounds)
+        #expect(MMTToolForDeviceScreen.share.scale == screen.scale)
+        #expect(model.screenSize == expectedBounds.size)
+        #expect(model.screenScale == screen.scale)
+        #expect(recorder.modes == [.init(bounds: expectedBounds, scale: screen.scale)])
+
+        center.post(name: UIScreen.capturedDidChangeNotification, object: screen)
+        #expect(MMTToolForDeviceScreen.share.isCaptured == screen.isCaptured)
+        #expect(model.isCaptured == screen.isCaptured)
+        #expect(recorder.capturedStates == [screen.isCaptured])
+
+        if #available(iOS 16.0, *) {
+            center.post(name: UIScreen.referenceDisplayModeStatusDidChangeNotification, object: screen)
+            let expected = MMTToolForDeviceReferenceDisplayModeStatus(screen.referenceDisplayModeStatus)
+            #expect(MMTToolForDeviceScreen.share.referenceDisplayModeStatus == expected)
+            #expect(model.referenceDisplayModeStatus == expected)
+            #expect(recorder.referenceStatuses == [expected])
+        }
+    }
+
+    @Test @MainActor func registryDeliversGlobalScreenEventsAndUnregisters() {
+        MMTToolForDevice.configDevice()
+        let screen = UIScreen.main
+        MMTToolForDeviceScreen.configScreen(screen: screen)
+        defer { MMTToolForDeviceScreen.configScreen(screen: nil) }
+        let window = makeWindow()
+        let otherWindow = makeWindow()
+        let first = MMTToolForDeviceTestRecorder()
+        let second = MMTToolForDeviceTestRecorder()
+        let defaultsOnly = MMTToolForDeviceTransitionOnlyRecorder()
+        MMTToolForDevice.addDelegate(first, window: window)
+        MMTToolForDevice.addDelegate(second, window: otherWindow)
+        MMTToolForDevice.addDelegate(defaultsOnly, window: window)
+        defer {
+            MMTToolForDevice.removeDelegate(first, window: window)
+            MMTToolForDevice.removeDelegate(second, window: otherWindow)
+            MMTToolForDevice.removeDelegate(defaultsOnly, window: window)
+        }
+
+        // Screen events are global: every registered delegate receives them,
+        // including delegates that rely on the default no-op implementations.
+        NotificationCenter.default.post(name: UIScreen.capturedDidChangeNotification, object: screen)
+        #expect(first.capturedStates == [screen.isCaptured])
+        #expect(second.capturedStates == [screen.isCaptured])
+        #expect(first.events.isEmpty && second.events.isEmpty)
+
+        MMTToolForDevice.removeDelegate(first, window: window)
+        NotificationCenter.default.post(name: UIScreen.capturedDidChangeNotification, object: screen)
+        #expect(first.capturedStates.count == 1)
+        #expect(second.capturedStates.count == 2)
+    }
+
+    @Test @MainActor func resizeAndRotationWriteBackIntoSharedModel() async throws {
+        let model = MMTToolForDevice.configDevice()
+        let window = makeWindow()
+        let recorder = MMTToolForDeviceTestRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [recorder])
+        defer { monitor.stop() }
+
+        // windowSize keeps the raw window bounds, without portrait normalization.
+        resize(window, to: CGSize(width: 700, height: 300))
+        #expect(model.windowSize == CGSize(width: 700, height: 300))
+        #expect(MMTToolForDeviceTool.share.deviceModel === model)
+
+        monitor.updateInterfaceOrientation(.portrait)
+        monitor.updateInterfaceOrientation(.landscapeLeft)
+        #expect(model.interfaceOrientation == .landscapeLeft)
+        try await waitUntil { recorder.phases.last == "end" }
+    }
+
+    @Test @MainActor func modelReadsAreSafeWhileTheMainThreadWrites() async throws {
+        let model = MMTToolForDevice.configDevice()
+        let window = makeWindow()
+        let recorder = MMTToolForDeviceTestRecorder()
+        let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [recorder])
+        defer { monitor.stop() }
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                while !Task.isCancelled {
+                    _ = model.windowSize
+                    _ = model.screenSize
+                    _ = model.interfaceOrientation
+                    _ = model.brightness
+                    _ = model.isCaptured
+                }
+            }
+            for index in 1 ... 30 {
+                resize(window, to: CGSize(width: 400 + CGFloat(index), height: 600 + CGFloat(index)))
+                try await Task.sleep(nanoseconds: 2_000_000)
+            }
+            group.cancelAll()
+            try await group.waitForAll()
+        }
+        #expect(model.windowSize == CGSize(width: 430, height: 630))
+    }
+
+    @Test func referenceDisplayModeStatusMirrorsUIKit() {
+        #expect(MMTToolForDeviceReferenceDisplayModeStatus.notSupported.rawValue == 0)
+        #expect(MMTToolForDeviceReferenceDisplayModeStatus.notEnabled.rawValue == 1)
+        #expect(MMTToolForDeviceReferenceDisplayModeStatus.limited.rawValue == 2)
+        #expect(MMTToolForDeviceReferenceDisplayModeStatus.enabled.rawValue == 3)
+        if #available(iOS 16.0, *) {
+            let pairs: [(UIScreen.ReferenceDisplayModeStatus, MMTToolForDeviceReferenceDisplayModeStatus)] = [
+                (.notSupported, .notSupported), (.notEnabled, .notEnabled),
+                (.limited, .limited), (.enabled, .enabled),
+            ]
+            for (status, mirror) in pairs {
+                #expect(MMTToolForDeviceReferenceDisplayModeStatus(status) == mirror)
+                #expect(status.rawValue == mirror.rawValue)
+            }
+        }
+    }
+
     #if !SWIFT_PACKAGE
     @Test @MainActor func hingeReportsCurrentSceneOrientationRatherThanCachedRotation() throws {
         let scene = try currentScene()
@@ -707,6 +867,11 @@ struct MMTToolForDeviceTests {
         let configured = MMTToolForDevice.configDevice(windowScene: scene)
         let expectedDevice = try #require(configured.version)
         let orientation = try expectedOrientation(scene)
+        let fullScreenSize = scene.screen.fixedCoordinateSpace.bounds.size
+        let expectedScreenSize = CGSize(
+            width: min(fullScreenSize.width, fullScreenSize.height),
+            height: max(fullScreenSize.width, fullScreenSize.height)
+        )
         let window = UIWindow(windowScene: scene)
         let recorder = MMTToolForDeviceTestRecorder()
         let monitor = MMTToolForDeviceWindowSizeMonitor(window: window).start(delegates: [recorder])
@@ -722,7 +887,7 @@ struct MMTToolForDeviceTests {
 
         #expect(recorder.phases == ["begin", "resize", "end", "begin", "cancel"])
         #expect(recorder.events.allSatisfy {
-            $0.deviceType == expectedDevice && $0.rotate == orientation
+            $0.deviceType == expectedDevice && $0.rotate == orientation && $0.screenSize == expectedScreenSize
         })
         #if targetEnvironment(simulator)
         if ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4" {
@@ -928,6 +1093,7 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
     struct Event: Equatable {
         let phase: String
         let size: CGSize
+        let screenSize: CGSize
         let deviceType: MMTToolForDeviceVersion
         let rotate: MMTToolForDeviceWindowInterfaceOrientation
     }
@@ -942,20 +1108,20 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didBeginResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
         lastMonitor = monitor
-        events.append(.init(phase: "begin", size: size, deviceType: deviceType, rotate: rotate))
+        events.append(.init(phase: "begin", size: size, screenSize: screenSize, deviceType: deviceType, rotate: rotate))
         onBegin?()
     }
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didResize size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
-        events.append(.init(phase: "resize", size: size, deviceType: deviceType, rotate: rotate))
+        events.append(.init(phase: "resize", size: size, screenSize: screenSize, deviceType: deviceType, rotate: rotate))
     }
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didEndResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
-        events.append(.init(phase: "end", size: size, deviceType: deviceType, rotate: rotate))
+        events.append(.init(phase: "end", size: size, screenSize: screenSize, deviceType: deviceType, rotate: rotate))
     }
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didCancelResizing size: CGSize, screenSize: CGSize, deviceType: MMTToolForDeviceVersion, rotate: MMTToolForDeviceWindowInterfaceOrientation) {
-        events.append(.init(phase: "cancel", size: size, deviceType: deviceType, rotate: rotate))
+        events.append(.init(phase: "cancel", size: size, screenSize: screenSize, deviceType: deviceType, rotate: rotate))
     }
 
     #if os(iOS)
@@ -993,6 +1159,32 @@ private final class MMTToolForDeviceTestRecorder: MMTToolForDeviceWindowSizeMoni
 
     func windowSizeMonitor(_ monitor: MMTToolForDeviceWindowSizeMonitor, didObserveInitialHingeStatus status: MMTToolForDeviceHingeStatus) {
         initialHingeStatuses.append(status)
+    }
+
+    struct Mode: Equatable {
+        let bounds: CGRect
+        let scale: CGFloat
+    }
+
+    var brightnesses: [CGFloat] = []
+    var modes: [Mode] = []
+    var capturedStates: [Bool] = []
+    var referenceStatuses: [MMTToolForDeviceReferenceDisplayModeStatus] = []
+
+    func screenDidChangeBrightness(_ brightness: CGFloat) {
+        brightnesses.append(brightness)
+    }
+
+    func screenDidChangeMode(bounds: CGRect, scale: CGFloat) {
+        modes.append(.init(bounds: bounds, scale: scale))
+    }
+
+    func screenDidChangeCaptured(_ isCaptured: Bool) {
+        capturedStates.append(isCaptured)
+    }
+
+    func screenDidChangeReferenceDisplayModeStatus(_ status: MMTToolForDeviceReferenceDisplayModeStatus) {
+        referenceStatuses.append(status)
     }
     #endif
 }
