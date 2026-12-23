@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.0.6 - 2026-12-23
+
+### Added
+
+- Cache UIScreen brightness, rendering scale, capture state and reference
+  display mode status, refreshed by their system notifications.
+- Add four optional screen change callbacks to
+  `MMTToolForDeviceWindowSizeMonitorDelegate` (`screenDidChangeBrightness`,
+  `screenDidChangeMode`, `screenDidChangeCaptured`,
+  `screenDidChangeReferenceDisplayModeStatus`), registered through the existing
+  `addDelegate(_:window:)`. Screen events are global, not per window.
+- Publish `MMTToolForDeviceReferenceDisplayModeStatus`, a mirror of UIKit's
+  iOS 16+ enum readable on every supported version (`nil` below iOS 16).
+- Expose `screenScale`, `brightness`, `isCaptured`,
+  `referenceDisplayModeStatus` and `windowSize` on the device model.
+- Protect every device model property with a per-instance serial queue so
+  reads from any thread are safe while writes stay on the main actor.
+- Example: show the new screen values with live refresh in a compact
+  one-screen dashboard layout.
+
+### Breaking changes
+
+- Replace `screenWidth`/`screenHeight` with `screenSize: CGSize?`,
+  portrait-normalized; `windowSize` reports the window bounds as UIKit
+  reports them.
+- Add a required `screenSize: CGSize` parameter to all four window resize
+  delegate callbacks. Update existing delegate implementations.
+- The shared device model is now always current: resize, rotation, hinge and
+  screen events write back into the latest `configDevice` instance instead of
+  leaving a configuration-time snapshot.
+
+### Fixed
+
+- Fix the Example dashboard freezing during iPad live window resize by
+  disabling automatic scroll view content inset adjustment.
+- Restore the SwiftPM macOS build by guarding the iOS-only screen tool with
+  `#if os(iOS)`.
+
 ## 1.0.5 - 2026-12-10
 
 ### Added
